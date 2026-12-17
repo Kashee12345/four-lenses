@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quiz: An REBT Session · Four Lenses</title>
+<meta name="description" content="Ten questions on an REBT role-play about grief, built on the A, B, C, D, E, F model.">
+<link rel="stylesheet" href="_style.css"></head><body>
+<a class="skip" href="#main">Skip to the quiz</a>
+<main id="main" class="wrap">
+<p class="kicker">Four Lenses · REBT · Quiz</p>
+<h1>Quiz: An REBT Session</h1>
+<p class="lede">Ten questions on the role-play with Terry. Several ask about specific moments, so watch the whole video first.</p>
+<div class="tools">
+<a href="https://www.youtube.com/watch?v=pGxc8pyhV2Q" target="_blank" rel="noopener">Watch the video (13:11, opens YouTube)</a>
+<a href="rebt-discussion.html">Discussion prompt</a>
+<a href="../index.html">Back to the simulation</a>
+</div>
+<form id="quiz" novalidate></form>
+<div class="tools"><button type="button" class="primary" id="check">Check my answers</button><button type="button" id="reset">Start over</button></div>
+<p id="score" role="status" aria-live="polite"></p>
+<footer>Video: "Rational Emotive Behavior Therapy (REBT) Role-Play: Complicated Grief" on YouTube, shown by link and not copied here. Quiz created by Dr. Akash Garg, Dr. Garg Learning.</footer>
+</main>
+<script>
+const Q=[
+{q:"What is the activating event (A) in Terry's session?",o:["The death of her sister Sheila","An argument with her parents","Failing a class at school","Losing her job"],a:0,f:"The counselor opens by naming it: Terry has been having a rough time since the passing of her sister Sheila (0:17 to 0:24)."},
+{q:"At about 2:06, what is the first irrational belief (B) Terry describes?",o:["\"I don't have anybody that I can talk to.\"","\"I should never feel sad.\"","\"It was my fault that she died.\"","\"My parents don't love me.\""],a:0,f:"Terry says she does not have anybody to talk to, because Sheila was the only one she talked to. The counselor later names this as the irrational thinking she brought in."},
+{q:"Why is \"I don't have anybody to talk to\" a belief (B) and not the event (A)?",o:["It is Terry's conclusion about the loss, and it turns out not to be fully true","It is the thing that actually happened","It is the emotion Terry feels","It is the counselor's advice"],a:0,f:"The event is losing Sheila. The belief is the conclusion Terry draws from it. When the counselor checks it, Terry finds she does have a couple of people she can talk to (3:59 to 4:23)."},
+{q:"At about 3:44, the counselor asks, \"Have you lost everybody that you could talk to?\" Which part of the model is this?",o:["D: disputing","C: consequence","E: effective new belief","A: activating event"],a:0,f:"The counselor tests the belief against the evidence. Challenging the belief with questions is disputing."},
+{q:"Which line is the effective new belief (E) the counselor offers for the first belief (about 4:57)?",o:["\"It's painful that I've lost her, but I gained something from that experience and I do still have some people to talk to now.\"","\"I will never talk to anyone again.\"","\"I should stop thinking about my sister.\"","\"Nobody can ever replace her, so there is no point.\""],a:0,f:"The new belief is realistic: it keeps the pain of the loss, but replaces \"nobody\" with what is true. Terry agrees it \"sounds about right\" (5:18)."},
+{q:"At about 6:58, what second irrational belief comes up?",o:["\"I've lost the only person that would believe in me.\"","\"I'm not smart enough for school.\"","\"My friends are lying to me.\"","\"I should have been there when she died.\""],a:0,f:"Terry says Sheila pushed her at work and to go back to school, and since she is gone, no one gives her that push. The counselor sums it up as \"I've lost the only person that would believe in me.\""},
+{q:"How does the counselor dispute the second belief (about 7:32 to 7:50)?",o:["Agrees no one may believe in her the same way, then asks who believes in her in a different way","Tells her she should not need anyone to believe in her","Says her sister did not really believe in her","Changes the subject to her job"],a:0,f:"The counselor grants what is true (no one may match Sheila) and then asks for evidence: Terry names encouraging parents and friends (7:50 to 8:20)."},
+{q:"Which adaptive thought does the counselor suggest at about 9:30?",o:["\"Because she believed in me, I was able to do all these things,\" and she taught me to believe in myself","\"I need to find a new sister figure right away.\"","\"I should forget what she told me.\"","\"Her belief in me was never real.\""],a:0,f:"The counselor suggests that Sheila's belief helped Terry learn to believe in herself. Terry confirms it: she keeps going to school and still hears Sheila's words (9:47 to 10:45)."},
+{q:"At the end (about 12:10 to 12:37), how does Terry describe her feelings (F)?",o:["In a better place emotionally, though still sad","Completely over her grief","More upset than at the start","Numb, with no feelings at all"],a:0,f:"Terry says the new thinking put her in a better place emotionally, and adds, \"of course I'm still sad.\""},
+{q:"Terry is still sad at the end. In REBT terms, what does that show?",o:["Sadness is a healthy negative emotion that fits a real loss; REBT targets unhealthy emotions, not all sadness","The therapy failed, because REBT should remove all negative feelings","Terry is still holding every irrational belief","The counselor should have used a different approach"],a:0,f:"REBT separates healthy negative emotions, like sadness after a loss, from unhealthy ones driven by irrational beliefs. The goal is realistic thinking, not the absence of grief."}
+];
+const form=document.getElementById('quiz'),score=document.getElementById('score');
+function shuffle(n){const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function build(){form.innerHTML='';score.textContent='';Q.forEach((it,i)=>{const d=document.createElement('div');d.className='q';const fs=document.createElement('fieldset');const lg=document.createElement('legend');lg.textContent=(i+1)+'. '+it.q;fs.appendChild(lg);shuffle(it.o.length).forEach(k=>{const lb=document.createElement('label');const inp=document.createElement('input');inp.type='radio';inp.name='q'+i;inp.value=k;lb.appendChild(inp);lb.appendChild(document.createTextNode(it.o[k]));lb.dataset.k=k;fs.appendChild(lb)});const fb=document.createElement('div');fb.className='fb';fs.appendChild(fb);d.appendChild(fs);form.appendChild(d)})}
+document.getElementById('check').addEventListener('click',()=>{let right=0,answered=0;form.querySelectorAll('.q').forEach((d,i)=>{const it=Q[i],sel=d.querySelector('input:checked');d.classList.remove('right','wrong');d.querySelectorAll('label').forEach(l=>{l.classList.remove('correct','chosen','incorrect');if(+l.dataset.k===it.a)l.classList.add('correct')});const fb=d.querySelector('.fb');fb.textContent='';const m=document.createElement('span');m.className='mark';if(sel){answered++;const ok=+sel.value===it.a;if(ok)right++;sel.parentElement.classList.add('chosen',ok?'correct':'incorrect');d.classList.add(ok?'right':'wrong');m.textContent=ok?'Correct. ':'Not quite. '}else{d.classList.add('wrong');m.textContent='No answer. '}fb.appendChild(m);fb.appendChild(document.createTextNode(it.f));d.classList.add('done')});score.textContent='You got '+right+' of '+Q.length+' right'+(answered<Q.length?' ('+(Q.length-answered)+' left blank)':'')+'.';score.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'})});
+document.getElementById('reset').addEventListener('click',()=>{build();window.scrollTo(0,0)});
+build();
+</script></body></html>
