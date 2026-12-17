@@ -1,0 +1,970 @@
+<meta charset="utf-8">
+<title>Four Lenses</title>
+<meta name="claude:search" content="Four Lenses is a counseling theories simulation. Students meet one client, Elena, and talk with her through Person-Centered Therapy, Gestalt Therapy, Motivational Interviewing or REBT, choosing responses and getting feedback on whether each fits the theory. Students walk a pixel art training clinic for a practicum week, then meet the client in a calm counseling room. It plays like a game: trust hearts, streaks, XP and counselor ranks, star ratings, badges, a technique card deck, a timed live mode, a Shifting Lenses challenge and a Lens Sort speed round, plus a comparison chart and debrief quiz. Also called a counseling role play, therapy practice sim or virtual client.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Practice four counseling theories with one client. A Dr. Garg Learning simulation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Figtree:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning, calm and warm
+   IDEA a real counseling room session: the client in her chair, your words on cards, a session note at the end
+   PICTURE the room scene with Elena, whose face and posture answer every choice
+   COLOUR sage wall ground, deep green-black ink, one accent per theory, warm lamp yellow
+   TYPE Figtree 800 display + Atkinson Hyperlegible text
+   LAYOUT laptop: scene left, conversation right; phone: scene band on top, conversation below */
+:root{color-scheme:light dark;--bg:light-dark(#e9eee6,#111a19);--ink:light-dark(#18272a,#e6ece6);--mut:light-dark(#4d5e5c,#a9b8b4);--card:light-dark(#ffffff,#1b2726);--line:light-dark(#cdd7cc,#2e3d3b);--wall:light-dark(#b7c8b0,#2a3a36);--wall2:light-dark(#a6bba0,#22312d);--floor:light-dark(#8d6e57,#3a2e27);--lamp:#f3c55a;--acc:#2f7d5b;--good:light-dark(#1f7a4d,#6fd49c);--warn:light-dark(#a26200,#f0b35a);--bad:light-dark(#b23a2e,#ff8f80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Figtree,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(4vw,16px,env(safe-area-inset-left,0px));padding-block:20px 40px}
+header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+header.top .rank{margin-left:auto}header.top .tools{margin-left:0}
+header.top h1{font-size:clamp(28px,4vw,40px);font-weight:800}
+header.top .by{color:var(--mut);font-size:15px}
+.tools{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.btn{color:var(--ink);text-decoration:none;border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:9px 14px;font-weight:700;min-height:44px}
+.btn:hover{border-color:var(--acc)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.pri:hover{filter:brightness(1.08)}
+.stage{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px;align-items:start}
+.scene{position:sticky;top:12px;border-radius:18px;overflow:hidden;background:var(--wall);aspect-ratio:5/6;min-height:360px}
+.scene svg.room{position:absolute;inset:0;width:100%;height:100%}
+.elena{position:absolute;left:50%;bottom:9%;width:64%;transform:translateX(-50%);transition:transform .5s ease}
+.elena svg{width:100%;height:auto;display:block}
+.elena .ex{display:none}
+.scene[data-face=neutral] .ex-neutral,.scene[data-face=guarded] .ex-guarded,.scene[data-face=sad] .ex-sad,.scene[data-face=worried] .ex-worried,.scene[data-face=angry] .ex-angry,.scene[data-face=open] .ex-open,.scene[data-face=light] .ex-light,.scene[data-face=tired] .ex-tired{display:inline}
+.scene[data-lean=back] .elena{transform:translateX(-50%) translateY(2%) scale(.96)}
+.scene[data-lean=in] .elena{transform:translateX(-50%) translateY(-2%) scale(1.03)}
+.cue{position:absolute;left:12px;right:12px;bottom:12px;background:color-mix(in srgb,var(--card) 92%,transparent);border-radius:12px;padding:10px 12px;font-size:15px;color:var(--ink)}
+.cue:empty{display:none}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2.4vw,26px)}
+.meters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.meter b{display:block;font-size:14px}
+.meter .bar{height:12px;border-radius:6px;background:color-mix(in srgb,var(--ink) 12%,transparent);overflow:hidden;margin-top:4px}
+.meter .bar i{display:block;height:100%;background:var(--acc);transition:width .5s ease}
+.meter small{color:var(--mut);font-size:14px}
+.say{font-size:clamp(19px,2.2vw,23px);line-height:1.4;margin:6px 0 4px;font-family:Figtree,system-ui,sans-serif;font-weight:600}
+.who{font-size:14px;color:var(--mut);font-weight:700}
+.opts{display:grid;gap:10px;margin-top:16px}
+.opt{text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:14px 16px;min-height:44px;line-height:1.45}
+.opt:hover:not([disabled]){border-color:var(--acc);background:color-mix(in srgb,var(--acc) 6%,var(--card))}
+.opt[disabled]{cursor:default;opacity:.55}
+.opt.pick{opacity:1;border-width:2.5px}
+.opt.k-fit.pick,.opt.k-safe.pick{border-color:var(--good)}
+.opt.k-lens.pick{border-color:var(--warn)}
+.opt.k-bad.pick,.opt.k-miss.pick{border-color:var(--bad)}
+.fb{margin-top:16px;border-radius:14px;padding:14px 16px;background:color-mix(in srgb,var(--acc) 9%,var(--card));border-left:5px solid var(--acc)}
+.fb.good{border-left-color:var(--good)}.fb.lens{border-left-color:var(--warn)}.fb.bad{border-left-color:var(--bad)}
+.fb h3{font-size:19px;margin-bottom:4px}
+.fb .tech{font-weight:700;color:var(--mut);font-size:15px}
+.reply{margin-top:12px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--ink) 5%,var(--card))}
+.note{margin-top:12px;padding:12px 14px;border-radius:12px;border:1.5px dashed var(--line);font-size:15px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.step{color:var(--mut);font-size:14px;font-weight:700}
+.intake{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px}
+.facts{margin:10px 0 0;padding-left:20px}
+.facts li{margin:3px 0}
+.lenses{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.lens{text-align:left;border:1.5px solid var(--line);border-top:6px solid var(--c);background:var(--card);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;min-height:44px}
+.lens:hover{border-color:var(--c)}
+.lens h3{font-size:20px}
+.lens .f{color:var(--mut);font-size:14px;font-weight:700}
+.lens p{margin:4px 0 0;font-size:15px}
+.lens .done{font-size:14px;color:var(--good);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{border-radius:999px;padding:5px 12px;background:color-mix(in srgb,var(--acc) 12%,var(--card));font-size:15px}
+.tech-list{display:grid;gap:8px;margin:12px 0}
+.tech-list div{padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--acc) 8%,var(--card))}
+.scorebig{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin:14px 0}
+.scorebig div{border-radius:14px;padding:12px 14px;background:color-mix(in srgb,var(--acc) 9%,var(--card))}
+.scorebig b{display:block;font:800 30px/1.1 Figtree,sans-serif}
+.q{margin:14px 0;padding:14px 16px;border:1px solid var(--line);border-radius:14px}
+.q p{margin:0 0 8px;font-weight:700}
+.q .opt{margin-top:8px;width:100%}
+details{margin-top:12px}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.tx p{margin:6px 0}
+.cmp{display:grid;gap:14px;margin-top:14px}
+.cmp .m{border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--card)}
+.cmp .m h3{font-size:18px}
+.cmp .m .el{margin:6px 0 10px;font-style:italic}
+.cmp .cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.cmp .col{border-top:5px solid var(--c);border-radius:10px;padding:10px;background:color-mix(in srgb,var(--c) 8%,var(--card));font-size:15px}
+.cmp .col b{display:block;font-size:14px;margin-bottom:4px}
+.cmp .col i{display:block;color:var(--mut);font-size:14px;margin-top:6px;font-style:normal;font-weight:700}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+footer{margin-top:28px;color:var(--mut);font-size:14px}
+footer a{color:inherit}
+.rank{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 12px;min-width:220px}
+.rank .badge{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:var(--acc);color:#fff;font:800 17px Figtree,sans-serif;flex:none}
+.rank b{display:block;font-size:14px;line-height:1.2}.rank small{color:var(--mut);font-size:13px}
+.xpbar{height:7px;border-radius:4px;background:color-mix(in srgb,var(--ink) 12%,transparent);overflow:hidden;margin-top:3px;width:150px}
+.xpbar i{display:block;height:100%;background:linear-gradient(90deg,#f3c55a,#e08a2e);transition:width .6s ease}
+.hud{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.hearts{display:flex;gap:4px}.hearts svg{width:26px;height:26px}
+.hearts .lost{opacity:.22;filter:grayscale(1)}
+.combo{font:800 15px Figtree,sans-serif;padding:5px 10px;border-radius:999px;background:color-mix(in srgb,#f3c55a 35%,var(--card));border:1px solid #e0b24a}
+.combo.hot{animation:pulse 1s ease infinite}
+.sxp{font:800 15px Figtree,sans-serif;color:var(--mut)}
+.timer{height:8px;border-radius:4px;background:color-mix(in srgb,var(--ink) 12%,transparent);overflow:hidden;margin:4px 0 10px}
+.timer i{display:block;height:100%;background:var(--acc);transition:width .25s linear}
+.timer.low i{background:var(--bad)}
+@keyframes pulse{50%{transform:scale(1.06)}}
+@keyframes rise{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-60px)}}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.shake{animation:shake .35s ease 2}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+.pop{position:fixed;font:800 22px Figtree,sans-serif;color:#e08a2e;text-shadow:0 1px 0 #fff;animation:rise 1.2s ease forwards}
+.conf{position:absolute;top:-20px;width:10px;height:14px;border-radius:2px;animation:fall 2.2s cubic-bezier(.3,.6,.6,1) forwards}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;display:grid;gap:8px;width:min(420px,92vw)}
+.tst{background:#18272a;color:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 24px #0004;animation:rise 4s ease forwards;animation-delay:2.6s}
+.tst .ic{width:40px;height:40px;border-radius:10px;background:#f3c55a;color:#18272a;display:grid;place-items:center;font:800 18px Figtree,sans-serif;flex:none}
+.tst b{display:block}.tst small{opacity:.85}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.mode{text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:12px 14px;min-height:44px}
+.mode:hover:not([disabled]){border-color:var(--acc)}
+.mode[disabled]{opacity:.55;cursor:not-allowed}
+.mode b{display:block;font:800 17px Figtree,sans-serif}.mode span{font-size:14px;color:var(--mut)}
+.stars{color:#e0a020;font-size:18px;letter-spacing:2px}.stars .off{color:color-mix(in srgb,var(--ink) 20%,transparent)}
+.toggle{display:flex;align-items:center;gap:10px;margin-top:12px;font-weight:700}
+.toggle input{width:22px;height:22px;accent-color:var(--acc)}
+.sup{margin:6px 0 8px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--c) 14%,var(--card));border-left:5px solid var(--c);font-weight:700}
+.sort{display:grid;gap:14px}
+.sort .card{font:600 clamp(19px,2.4vw,24px)/1.4 Figtree,sans-serif;padding:22px;border-radius:18px;background:var(--card);border:1px solid var(--line);min-height:150px;display:flex;align-items:center}
+.sortbtns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.sortbtns button{border:none;border-radius:14px;padding:14px 8px;color:#fff;background:var(--c);font:800 16px Figtree,sans-serif;min-height:56px}
+.sortbtns button kbd{display:block;font:600 12px system-ui;opacity:.85}
+.deck{display:grid;grid-template-columns:repeat(auto-fill,minmax(11em,1fr));gap:10px;margin-top:12px}
+.tcard{border-radius:14px;padding:12px;min-height:120px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 10%,var(--card));font-size:14.5px}
+.tcard b{display:block;font:800 15px Figtree,sans-serif;margin-bottom:4px}
+.tcard.locked{border-style:dashed;background:var(--card);color:var(--mut)}
+.blist{display:grid;grid-template-columns:repeat(auto-fill,minmax(14em,1fr));gap:10px;margin-top:12px}
+.bdg{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--card)}
+.bdg .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font:800 18px Figtree,sans-serif;background:#f3c55a;color:#18272a;flex:none}
+.bdg.locked .ic{background:color-mix(in srgb,var(--ink) 12%,transparent);color:var(--mut)}
+.bdg small{display:block;color:var(--mut);font-size:13.5px}
+@media(max-width:560px){.modes{grid-template-columns:1fr}.sortbtns{grid-template-columns:repeat(2,minmax(0,1fr))}.rank{min-width:0;width:100%}}
+@media(prefers-reduced-motion:reduce){.pop,.conf,.combo.hot,.shake,.tst{animation:none!important}.conf{display:none}}
+.wwrap{position:relative;border-radius:16px;overflow:hidden;border:4px solid #3a3a50;background:#2b2a3a}
+.wwrap canvas{display:block;width:100%;touch-action:none;cursor:pointer}
+.prompt{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:#18272aee;color:#fff;border:2px solid #f3c55a;border-radius:12px;padding:10px 16px;font:800 16px Figtree,sans-serif;min-height:44px}
+.dlg{position:absolute;left:12px;right:12px;bottom:12px;background:#fbfaf5;color:#18272a;border:4px solid #3a3a50;border-radius:14px;padding:14px 16px;box-shadow:0 6px 0 #3a3a50}
+.dlg .dn{font:800 15px Figtree,sans-serif;color:#7a3fa0}.dlg p{margin:4px 0 0;font-size:18px}
+.hudbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin:12px 0 0}
+.hudbar .obj{font:800 clamp(18px,2.2vw,22px)/1.25 Figtree,sans-serif;margin-top:2px}
+.travel{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.hint{color:var(--mut);font-size:14.5px;margin:10px 0 0}
+.title{min-height:min(78vh,640px);border-radius:18px;background:linear-gradient(#0f1a1fcc,#0f1a1fee),url(world/clinic.png) center/cover;image-rendering:pixelated;display:grid;align-items:end;padding:clamp(20px,5vw,56px);color:#fff}
+.title h2{font-size:clamp(40px,7vw,76px);font-weight:800;margin:6px 0}.title p{font-size:clamp(18px,2.2vw,22px);margin:0 0 6px}
+.title .btn{background:#ffffff14;color:#fff;border-color:#ffffff55}.title .btn.pri{background:#f3c55a;color:#18272a;border-color:#f3c55a}
+.looks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.lookb{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:10px;display:grid;place-items:center;gap:6px;min-height:44px}
+.lookb canvas{width:72px;height:144px;image-rendering:pixelated}
+.lookb.on{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 30%,transparent)}
+@media(max-width:560px){.looks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:860px){.stage,.intake{grid-template-columns:1fr}.scene{position:relative;top:0;aspect-ratio:auto;height:min(46vh,380px);min-height:280px}.elena{width:auto;height:88%;bottom:4%}.elena svg{height:100%;width:auto}.cmp .cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.lenses{grid-template-columns:1fr}.meters{gap:8px}.meter b{font-size:13px}.cmp .cols{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+<header class="top">
+  <div><h1>Four Lenses</h1><div class="by">One client, four counseling theories. A Dr. Garg Learning simulation.</div></div>
+  <div class="rank" id="rank" aria-live="polite"></div>
+  <div class="tools">
+    <button class="btn" id="b-home" type="button">Home</button>
+    <a class="btn" id="b-guides" href="guides/index.html" style="text-decoration:none;display:inline-flex;align-items:center">Study guides</a>
+    <button class="btn" id="b-snd" type="button" aria-pressed="true">Sound on</button>
+  </div>
+</header>
+
+<section id="world" hidden><div class="wwrap"><canvas tabindex="-1" aria-label="The training clinic map. Use the Quick travel menu or the Go to next step button to move between rooms."></canvas><button id="prompt" class="prompt" type="button" hidden></button><div id="dlg" class="dlg" hidden role="dialog" aria-live="polite"></div></div></section>
+<main id="app"></main>
+<div id="fx" aria-hidden="true"></div><div id="toast" role="status" aria-live="polite"></div>
+
+<footer><p style="margin:0 0 8px"><a href="docs/quick-reference.html">Student quick reference</a> · <a href="docs/instructor-guide.html">Instructor guide</a> · <a href="guides/index.html">Study guides</a></p>Demo for instructor review. Elena is a fictional client written for practice. This simulation teaches theory application and does not replace clinical supervision. Illustration from Open Peeps by Pablo Stanley (CC0). Created by Dr. Akash Garg, Dr. Garg Learning.</footer>
+</div>
+
+<template id="garg-tpl"><svg role="img" aria-label="Dr. Garg, clinical supervisor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 1200"><defs><linearGradient id="garg-g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="741"><stop offset="0.0" stop-color="#a8703f"/><stop offset="0.0" stop-color="#f4f1ea"/></linearGradient></defs><g><g transform="translate(0 459)"><path d="M757.8 690.3C756.2 660.7 754.3 631.1 751.9 601.5C747.3 542.6 741.1 483.6 730.9 425.3C720.9 367.9 706.8 312.0 686.6 257.2C677.2 231.8 667.0 210.1 652.2 187.3C638.3 165.7 620.4 151.0 598.2 138.0C578.2 126.3 555.0 105.9 535.8 92.7C527.8 87.2 511.3 87.6 505.8 79.5C498.6 68.8 503.3 52.6 496.1 42.0C487.8 29.8 476.2 20.4 463.1 13.6C448.8 3.9 432.0 -0.4 415.1 0.1C390.2 -1.3 365.1 6.5 349.2 26.8C341.2 36.9 336.5 48.6 335.9 61.5C335.7 64.8 336.8 67.5 338.6 69.4C337.5 70.8 336.5 72.2 335.4 73.6C332.2 68.8 324.5 66.2 319.4 69.9C302.8 81.8 284.8 91.3 265.8 98.3C261.3 96.2 256.0 97.2 252.2 100.6C250.6 102.0 249.0 103.2 247.3 104.2C240.2 106.1 233.1 107.7 225.8 108.9C223.5 109.3 221.6 110.6 220.2 112.3C218.0 110.3 215.0 109.4 211.7 110.6C173.4 125.2 137.2 147.9 109.6 178.7C79.2 212.8 63.1 255.1 51.0 298.6C37.8 345.6 29.3 393.8 22.2 442.0C15.1 490.9 8.0 540.0 3.1 589.2C0.3 616.9 -0.7 644.8 0.5 672.6C1.1 686.5 2.4 700.3 4.4 714.1C4.9 717.3 5.4 721.0 6.1 724.7C3.7 724.2 0.9 726.3 1.4 729.5C4.8 752.3 32.3 758.9 51.2 761.5C82.2 765.8 113.4 768.2 144.7 768.4C175.5 768.5 206.3 766.6 237.0 764.8C268.5 763.0 299.9 761.2 331.4 759.3C457.6 751.9 583.7 744.6 709.8 737.2C721.4 736.5 734.5 735.6 744.4 728.9C757.9 719.8 758.6 705.2 757.8 690.3L757.8 690.3Z" transform="translate(43.0 -41.9)" fill="url(#garg-g)" stroke="none"></path><path d="M353.2 0.2C353.4 -0.1 354.1 0.0 354.1 0.4C354.2 7.6 352.9 14.9 351.7 22.1C351.3 24.6 350.9 27.0 350.5 29.4C349.1 39.0 348.7 49.1 346.6 58.6C346.6 59.0 346.5 59.4 346.4 59.9L346.3 60.2C345.4 62.8 343.1 65.1 340.4 65.8C341.3 70.6 342.1 75.4 342.8 80.2C343.9 88.5 345.0 96.9 346.1 105.2L347.3 115.2C348.5 124.6 349.7 134.1 350.9 143.5C353.8 144.7 356.8 145.7 359.8 146.6C366.9 148.6 374.1 149.4 381.4 150.1C396.2 151.6 411.1 152.3 425.9 153.1L429.1 153.3C445.8 154.2 462.6 154.4 479.3 152.7C487.6 151.8 495.7 150.4 503.8 148.4C507.9 147.4 511.9 145.8 516.0 144.8C517.3 144.5 518.5 143.7 519.9 142.9C520.5 142.1 521.3 141.6 522.4 141.3L522.7 141.3L523.0 141.2L523.1 141.2L523.1 141.2C524.0 141.1 524.8 141.1 525.5 141.2C525.8 133.9 526.1 126.5 526.5 119.2C526.8 115.0 527.1 110.8 527.4 106.6C528.6 90.8 529.8 74.7 526.6 59.3C526.5 58.6 527.4 58.4 527.6 59.0C534.5 77.1 534.7 96.6 534.9 115.7C534.9 118.6 534.9 121.4 535.0 124.2C535.3 141.8 535.2 159.5 535.1 177.1L535.1 177.2C535.1 180.8 535.0 184.5 535.0 188.1C536.6 188.8 537.9 189.7 539.0 190.9C541.2 193.4 541.8 197.7 539.0 200.0C537.8 201.1 536.4 201.8 535.0 202.3C534.9 220.9 534.8 239.4 534.6 257.9C538.1 260.6 538.4 267.1 534.4 269.8C533.8 329.8 532.7 389.8 531.8 449.7L529.9 575.6C529.6 592.3 529.2 609.1 529.1 625.9L529.2 625.9L529.6 626.1C530.3 626.4 531.4 627.0 531.6 627.5C531.6 627.7 531.6 627.8 531.6 627.8C532.8 628.0 533.9 628.6 534.9 629.5C537.4 631.8 536.9 635.3 534.9 637.7L534.4 638.3C533.2 639.8 530.9 640.4 529.0 640.1C529.0 643.5 529.0 646.9 529.0 650.2C529.1 657.3 529.1 664.4 529.1 671.5C529.0 674.7 529.0 677.8 528.9 681.0L528.8 688.7C528.7 693.1 528.3 698.6 523.9 700.6C518.8 702.8 514.3 701.0 512.2 695.9C511.7 694.5 511.8 693.2 512.0 691.8C512.0 690.9 511.9 690.0 511.8 689.1C511.7 687.8 511.6 686.6 511.7 685.4L511.8 677.4C511.8 676.2 511.9 675.0 511.9 673.8L511.8 673.8C498.2 674.4 484.5 674.3 470.8 674.3C466.5 674.2 462.1 674.2 457.8 674.2L449.8 674.2C443.1 674.2 436.4 674.2 429.7 673.9L427.2 673.8C422.3 673.6 417.0 673.5 411.8 673.1C412.5 678.4 413.1 683.7 413.7 689.0C414.2 694.1 409.0 698.3 404.3 698.3C398.8 698.3 395.7 694.0 395.0 689.0C391.9 665.5 390.6 641.7 387.6 618.1C385.0 597.0 382.7 575.8 380.3 554.7L379.5 547.6C370.9 470.7 362.6 393.7 354.6 316.6L350.9 280.6C347.1 244.3 343.3 208.0 340.1 171.6C338.3 150.9 336.6 130.1 335.1 109.3C333.9 94.0 333.2 78.8 332.7 63.5C330.8 61.6 329.9 58.8 330.7 55.9C331.2 54.2 331.8 52.5 332.4 50.8C332.3 49.2 332.3 47.5 332.3 45.9C332.2 44.3 333.8 43.5 335.1 43.8C337.4 38.2 339.9 32.6 342.1 27.1C345.5 18.1 348.3 8.5 353.2 0.2ZM504.3 17.1C504.0 16.6 503.1 16.7 502.9 17.3C502.0 20.9 502.3 24.9 502.6 28.7C502.6 29.5 502.7 30.3 502.7 31.1C503.0 36.3 503.8 41.4 504.7 46.5C506.7 57.0 509.8 67.2 513.7 77.1C517.4 86.7 531.6 80.4 526.5 71.7C521.4 62.8 517.1 53.7 513.5 44.1C511.7 39.6 510.3 34.9 508.7 30.3C507.2 26.0 506.4 21.2 504.3 17.1ZM333.2 35.7C333.7 35.5 333.6 34.8 333.1 34.8C326.1 34.9 319.8 36.6 313.7 39.9C307.5 43.2 302.6 48.7 296.4 51.9C292.6 53.9 290.3 55.7 287.8 59.4C285.6 62.7 283.5 66.1 281.6 69.5C277.6 76.7 274.3 84.2 271.2 91.8C263.4 111.1 256.3 130.6 248.8 150.0L237.2 180.5C235.3 185.5 233.5 190.4 231.6 195.4L231.4 195.8C231.2 196.5 231 197.1 230.7 197.8C229.0 202.1 227.3 206.5 227.7 211.2C228.1 216.5 231.3 220.7 235.3 223.9C240.1 227.9 245.1 231.7 250.0 235.5C256.0 240.3 262.0 245.2 268.1 250.0C264.0 251.5 259.8 253.0 255.7 254.5L255.3 254.7C248.8 257.0 240.4 258.8 235.5 263.8C230.4 268.9 231.0 275.6 232.1 282.1L233.6 291.1C234.6 297.3 235.6 303.5 236.7 309.6C242.4 342.2 248.6 374.6 255.4 406.9C269.2 472.1 284.8 537.1 304.6 600.7C315.7 636.6 326.4 672.5 338.2 708.1C341.0 716.6 354.6 712.9 351.7 704.4C341.5 674.1 330.8 643.6 322.6 612.7C314.5 581.7 305.9 550.8 298.0 519.8C282.2 458.3 268.3 396.3 256.7 333.9C253.4 316.3 250.3 298.6 247.4 280.9C247.1 279.3 246.7 277.6 246.7 276.0C246.7 275.6 246.6 275.2 246.6 275.0C246.5 274.5 246.5 274.4 247.1 274.2L249.2 273.2C252.6 271.8 256.3 270.7 259.8 269.3C268.5 266.1 277.2 262.6 286.0 259.8C291.3 258.0 294.2 250.7 289.5 246.6C282 240.0 274.0 233.9 266.2 227.7L255.4 218.9C252.2 216.3 246.6 213.4 244.6 209.9L244.5 209.7C244.7 209.3 245.0 207.5 245.1 207.2C245.9 205.1 246.8 202.9 247.6 200.8C249.5 195.9 251.4 190.9 253.2 186.0C256.6 177.0 259.9 168.1 263.2 159.1L273.6 131.3L284.0 103.5C288.7 90.7 293.9 78.0 301.4 66.5L301.6 66.2C302.9 64.1 303.5 62.7 304.0 60.1L304.1 59.7C304.3 58.2 304.7 56.9 305.3 55.6C307.1 52.2 309.9 49.3 312.7 46.8C318.5 41.6 325.7 37.9 333.2 35.7ZM520.1 48.5C528.0 47.7 534.1 50.1 541.1 52.8C541.7 53.0 542.3 53.2 542.8 53.5C546.2 54.8 549.4 56.3 552.6 57.8C556.7 59.8 559.3 63.2 561.8 66.8L563.1 68.8C573.5 84.0 580.5 101.6 588.4 118.1C597.6 137.5 606.9 156.9 616.0 176.4L620.4 186.0C622.7 190.8 624.9 195.6 627.1 200.4L630.8 208.8C634.6 217.3 638.0 226.3 632.6 235.0C627.6 243.2 618.7 249.5 611.6 255.8C605.7 261.1 599.8 266.3 593.9 271.6C606.1 283.8 614.3 299.2 619.1 315.6C625.9 312.8 634.3 312.3 641.3 311.0C651.2 309.3 652.4 324.3 643.1 324.1C641.2 324.0 639.2 324.1 637.1 324.1C631.8 324.2 626.2 324.3 621.1 323.2C622.3 328.6 623.2 334.1 623.7 339.6C626.7 368.5 620.2 397.6 613.5 425.5L612.9 427.8C605.5 458.1 598.6 488.4 592.3 519C586.1 549.5 580.5 580.2 575.5 611.0C570.4 642.4 566.8 673.9 562.9 705.4C562.3 710.2 559.3 714.3 554.1 714.3C549.7 714.3 544.6 710.2 545.2 705.4C549.2 671.1 554.8 637.0 560.5 602.9C570.1 544.2 582.3 486.0 596.3 428.1L598.8 418.1C605.1 392.0 610.8 365.1 607.6 338.1C605.1 316.2 595.9 292.8 577.8 279.2L577.2 278.8C573.0 275.7 571.4 269.7 575.5 265.6C578.2 263.0 580.8 260.4 583.5 257.8L599.4 242.3L602.7 239.1C605.3 236.5 608.0 233.9 610.8 231.4C612.5 229.8 617.1 226.9 617.4 224.4C617.6 223.1 616.4 221.0 615.5 219.5C615.2 219.1 615.0 218.7 614.9 218.4L611.3 211.1C609.2 207.0 607.2 202.8 605.3 198.6C601.1 190.0 596.9 181.4 592.9 172.7L568.5 120.6C561.7 105.9 555.6 90.4 546.6 76.8L544.8 74.1C543.4 71.9 542.1 69.8 541.1 67.0C540.2 64.4 539.1 61.5 537.4 59.3C533.6 54.0 526.1 51.0 519.9 49.9C519.0 49.8 519.3 48.5 520.1 48.5ZM282.8 60.1C240.0 58.4 197.2 74.6 161.3 97.1C124.3 120.2 92.7 152.4 72.3 191.0C48.3 236.3 36.3 287.5 26.4 337.5L25.5 342.2C14.9 396.3 8.3 451.1 4.5 506.0C0.3 567.1 -2.1 629.3 2.4 690.4C3.0 699.5 16.4 699.7 16.7 690.4C18.7 636.6 17.6 582.8 20.4 529.0C23.1 476.2 28.3 423.4 37.2 371.2C41.7 344.8 47.1 318.5 53.7 292.5C59.9 267.9 67.1 243.4 77.2 220.1C94.6 180.5 120.9 145.2 154.8 118.2C173.2 103.5 193.8 91.3 215.5 82.2C237.1 73.2 260.2 67.0 283.0 61.9C284.0 61.6 283.8 60.2 282.8 60.1ZM577.2 85.9C576.1 85.5 575.5 87.2 576.5 87.8C591.3 97.6 605.1 110.2 617.7 122.7C630.2 135.2 641.5 148.7 651.5 163.3C674.0 196.1 689.7 233.4 701.1 271.4C725.6 353.3 740.2 438.8 747.1 523.9C749.1 548.3 750.4 572.9 751.4 597.4C751.9 609.6 752.4 621.9 752.7 634.1C752.9 640.0 752.9 645.8 752.8 651.6C752.8 653.0 752.7 654.5 752.6 655.9C752.2 656.9 752.0 657.9 752.2 659.1C752.3 659.5 752.4 659.9 752.4 660.3C752.3 663.4 752.3 666.4 752.8 669.4C752.3 678.2 766.6 679.8 768.7 671.2C769.7 667.0 769.6 662.7 769.4 658.4C769.4 657.1 769.3 655.8 769.3 654.5L769.2 645.8C769.2 642.9 769.2 640.0 769.2 637.1C769.3 625.8 769.3 614.5 769.0 603.2C768.3 581.2 767.0 559.3 765.1 537.4C761.1 493.0 755.1 448.7 747.4 404.8C739.7 361.5 730.4 318.4 718.2 276.2C706.9 236.7 692.7 197.1 669.9 162.6C658.6 145.4 645.2 128.9 629.5 115.5C621.9 109.0 613.9 102.9 605.3 97.9C597.3 93.1 588.2 89.7 579.4 86.7L577.2 85.9ZM351.9 151.6C353.2 162.9 354.6 174.2 355.9 185.5L356.3 189.0C369.6 186.4 383.7 185.6 397.1 185.1C413.1 184.4 429.0 184.0 444.9 184.1C460.9 184.1 476.8 184.5 492.7 185.2C500.6 185.5 508.6 185.9 516.5 186.3C517.9 186.4 519.5 186.4 521.1 186.4C522.1 186.4 523.0 186.4 523.9 186.4C524.0 184.6 524.0 182.9 524.1 181.1C524.3 173.9 524.6 166.7 524.8 159.5C519.4 162.3 512.5 163.4 507.0 164.6L506.4 164.7C497.5 166.7 488.4 168.0 479.3 168.8C461.4 170.4 443.3 169.8 425.5 168.3L422.3 168.0C406.6 166.6 390.4 164.9 375.2 161.0C367.9 159.2 360.4 156.6 353.9 152.8C353.3 152.4 352.6 152.0 351.9 151.6ZM360.7 227.1C359.5 215.9 358.2 204.8 356.9 193.6C367.8 195.2 379.1 195.7 390.2 196.1L397.1 196.3C413.1 196.9 429.0 197.6 444.9 198.3C460.8 199.0 476.8 199.8 492.7 200.7C500.3 201.1 507.9 201.6 515.5 202.1C518.0 202.3 520.7 202.7 523.4 203.0C523.2 210.0 523.0 216.9 522.8 223.9C521.5 222.4 519.6 221.3 516.9 221.3C489.0 221.6 461.0 221.6 433.0 222.2C419.3 222.4 405.7 222.8 392.0 223.6C385.0 224.0 378.0 224.8 371.0 225.7C367.8 226.1 364.2 226.5 360.7 227.1ZM361.3 232.4C362.6 243.3 363.8 254.2 365.0 265.1C368.8 264.7 372.6 264.4 376.2 264.1C383.5 263.5 390.8 262.9 398.1 262.5L412.7 261.9C422.5 261.4 432.2 261.0 441.9 260.6C468.6 259.7 495.3 258.5 521.9 257.2C522.1 249.8 522.3 242.4 522.5 235.0C521.2 236.4 519.4 237.3 516.9 237.3C509.2 237.3 501.5 237.3 493.8 237.2C473.5 237.2 453.3 237.2 433.0 236.9C419.0 236.7 405.0 236.3 391.0 235.6C384.2 235.3 377.3 234.5 370.5 233.6C367.6 233.2 364.4 232.9 361.3 232.4ZM441.9 273.6C468.5 273.2 495.0 272.4 521.6 271.3L520.9 297.2L520.6 297.4C520.1 297.6 519.6 297.9 519.2 298.2C519.0 298.2 518.8 298.2 518.6 298.3L518.1 298.3C517.0 298.3 515.9 298.3 514.8 298.4C514.3 298.5 513.7 298.5 513.2 298.5C509.9 298.7 506.6 298.8 503.3 298.9C501.0 299.0 498.7 299.1 496.4 299.2L482.5 299.9C468.6 300.5 454.8 301.0 440.9 301.7C427.4 302.4 413.8 303.1 400.3 304.3C393.4 304.9 386.4 305.5 379.5 306.4L378.9 306.5C376.1 306.9 372.8 307.1 369.7 307.7C368.3 295.6 367.0 283.5 365.7 271.4C368.9 271.7 372.1 271.9 375.2 272.2L377.6 272.4C384.1 272.9 390.7 273.2 397.1 273.3C412.1 273.6 427.0 273.8 441.9 273.6ZM520.5 312.4C518.5 312.7 516.3 312.6 514.3 312.6C513.2 312.6 512.2 312.6 511.2 312.7C503.9 312.9 496.7 313.1 489.4 313.3L445.9 314.6C431.0 315.1 416.2 315.4 401.3 315.2C394.8 315.1 388.2 315.1 381.7 314.7L379.5 314.6C376.8 314.4 373.6 314.4 370.3 314.1L374.1 349.2C382.9 348.0 391.9 347.5 400.5 346.8L402.4 346.6C415.1 345.4 428.0 344.7 440.7 343.8C453.9 342.9 467.0 341.8 480.1 340.7C486.6 340.2 493.1 339.6 499.7 339.0L500.5 339.0C501.3 338.9 502.1 338.8 503.0 338.7C508.2 338.0 513.2 337.4 518.0 340.6C518.8 341.1 519.4 341.8 519.8 342.6C520.1 332.5 520.3 322.5 520.5 312.4ZM660.1 336.1C660.3 335.5 661.0 335.5 661.2 336.1C665.3 347.5 665.4 360.5 666.5 372.6L666.6 373.5C667.6 384.5 668.4 395.5 669.1 406.6L669.4 410.7C672.3 455.8 676.0 500.8 681.5 545.6C687.0 590.2 694.5 634.6 702.5 678.8C703.4 683.7 701.2 688.7 696.1 690.2C691.5 691.4 685.7 688.6 684.7 683.7C679.7 658.3 675.7 632.9 672.1 607.3C665.7 562.2 661.0 516.9 658 471.4C656.4 448.6 655.5 425.8 655.1 402.9C654.9 392.3 655.2 381.6 655.8 371.0L655.9 368.6C656.5 357.7 656.5 346.4 660.1 336.1ZM519.0 348.6C519.3 348.3 519.5 348.0 519.7 347.7C519.4 359.7 519.1 371.6 518.9 383.5C517.7 381.8 515.4 380.7 513.4 380.7C501.2 381.0 488.9 382.6 476.7 383.7L470.5 384.2C460.3 385.1 450.1 386.1 439.9 387.1C428.0 388.3 416.1 389.5 404.2 390.9C398.2 391.6 392.3 392.5 386.4 393.5C384.0 393.8 381.5 394.2 379.1 394.7C377.7 382.2 376.3 369.7 375.0 357.3C383.8 358.1 392.8 358.1 401.4 358.2C414.8 358.5 428.3 358.1 441.7 357.5C454.8 356.9 467.9 356.2 481.0 355.3C487.6 354.8 494.1 354.3 500.7 353.8L501.1 353.7C507.8 353.2 514.0 353.6 519.0 348.6ZM518.7 391.4C517.5 393.0 515.6 393.8 513.4 394.1C502.0 395.5 490.2 395.8 478.7 396.5L476.7 396.6C464.8 397.4 452.8 398.0 440.9 398.6C428.7 399.3 416.4 399.8 404.2 400.3C399.0 400.4 393.8 400.5 388.5 400.4L386.3 400.4C384.2 400.3 381.9 400.3 379.7 400.2C380.9 411.6 382.2 422.9 383.5 434.2C385.7 434.0 388.0 433.8 390.3 433.5C396.8 432.8 403.3 432.2 409.9 431.6C422.3 430.7 434.8 430.1 447.2 429.5C460.0 428.8 472.7 428.4 485.5 427.8C491.6 427.5 497.8 427.2 504.0 426.6C505.4 426.5 506.9 426.2 508.5 426.0C511.6 425.4 514.9 424.9 517.9 425.3C518.2 414.0 518.4 402.7 518.7 391.4ZM150.2 392.0C149.5 391.4 148.5 392.2 148.9 393.0C157.9 409.9 158.4 427.5 157.8 446.2L157.6 452.4C157.0 471.0 156.2 489.6 155.1 508.2L154.4 522.0C152.2 563.5 150.4 605.0 148.3 646.5L145.4 705.2C145.4 706.8 145.2 708.4 145.1 710.0C144.6 715.2 144.2 720.6 145.6 725.3L145.8 725.2L145.8 725.4C148.0 732.3 158.1 733.6 161.5 725.3C163.1 721.3 163.2 716.3 163.2 711.7C163.3 710.1 163.3 708.6 163.4 707.2L166.1 653.5C167.3 629.6 168.8 605.7 170.1 581.8C171.4 558.3 172.4 534.7 173.5 511.2C173.7 505.6 174.1 500.0 174.4 494.4C175.5 478.6 176.5 462.6 175.2 447.0C173.5 427.0 165.5 405.4 150.2 392.0ZM506.6 441.2C510.0 441.0 514.0 441.0 517.6 440.1L517.0 466.5C515.6 466.2 514.2 466.3 512.9 466.8C509.6 467.5 506.0 467.6 502.5 467.7C500.9 467.7 499.3 467.7 497.8 467.8C495.0 468.0 492.2 468.2 489.4 468.4L481.0 469.0C469.1 469.8 457.2 470.5 445.3 471.4C433.7 472.2 422.2 473.2 410.6 474.6C405.3 475.2 400.1 476.0 394.8 476.9C392.7 477.2 390.6 477.5 388.4 477.8C387.0 465.7 385.6 453.6 384.3 441.5C386.3 441.6 388.3 441.7 390.3 441.8C396.8 442.1 403.3 442.4 409.9 442.6C420.1 442.8 430.3 442.8 440.5 442.7L448.2 442.7C461.0 442.6 473.7 442.4 486.4 442.1C492.9 442 499.4 441.7 505.9 441.2L506.6 441.2ZM516.7 481.7C514.3 482.6 511.4 482.6 508.3 482.7L500.2 483.2C496.4 483.3 492.6 483.5 488.9 483.6C476.3 484.1 463.8 484.5 451.2 484.9C438.4 485.3 425.5 485.6 412.6 485.2C406.3 485.0 400.1 484.6 393.8 484.1C392.3 484.0 390.7 483.9 389.1 483.8C390.5 496.6 392.0 509.4 393.5 522.2C412.0 519.9 430.7 518.5 449.2 516.1L465.9 514.0C482.7 511.8 499.4 509.7 516.2 508.0L516.7 481.7ZM453.0 525.5C474.0 525.3 494.9 524.6 515.8 522.9L515.2 553.2C509.9 553.2 504.5 553.4 499.2 553.6C495.3 553.8 491.5 554.0 487.7 554.0C476.4 554.2 465.1 554.4 453.9 554.5C448.5 554.5 443.1 554.4 437.7 554.4L437.7 554.4C432.2 554.4 426.6 554.4 421.1 554.4C415.8 554.4 410.5 554.5 405.2 554.7C402.6 554.8 399.9 554.8 397.3 554.9C396.1 545.2 395.0 535.6 393.9 525.9C406.4 526.3 418.9 526.0 431.3 525.8C437.5 525.7 443.7 525.6 449.8 525.5L453.0 525.5ZM398.2 562.9C399.3 572.3 400.3 581.7 401.3 591.2C402.0 591.0 402.7 591.0 403.5 590.9C409.1 590.3 414.7 589.8 420.3 589.4C431.6 588.7 442.8 588.4 454.1 588.1C465.7 587.8 477.3 587.5 488.9 587.4C494.5 587.3 500.1 587.3 505.8 587.3C506.5 587.3 507.2 587.3 508 587.3L508.0 587.3C509.9 587.3 511.8 587.3 513.7 587.4C514.0 587.5 514.3 587.5 514.6 587.5L514.8 573.4C514.9 571.0 514.9 568.6 514.9 566.3C508.1 566.7 501.2 566.7 494.4 566.6L494.4 566.6C492.5 566.6 490.6 566.6 488.7 566.6L486.7 566.6C475.7 566.7 464.8 566.5 453.9 566.3C442.6 566.1 431.4 565.7 420.1 565.0C415.6 564.7 411.0 564.3 406.5 563.8L404.2 563.5C402.3 563.3 400.2 563.1 398.2 562.9ZM512.7 601.2C513.3 601.2 513.9 601.1 514.4 601.0C514.3 608.9 514.1 616.7 513.8 624.5L513.8 625.0L503.9 624.9C492.0 624.8 480.0 624.8 468.0 624.8C464.8 624.8 461.6 624.8 458.3 624.7C449.9 624.7 441.5 624.7 433.1 624.8L432.0 624.8C429.7 624.9 427.3 624.8 424.9 624.8C418.4 624.7 411.7 624.6 405.4 625.5C404.4 617.5 403.4 609.6 402.5 601.6C408.1 601.8 413.7 601.9 419.3 601.9C430.9 601.9 442.5 601.7 454.1 601.5C465.4 601.4 476.6 601.3 487.9 601.3C493.5 601.3 499.1 601.3 504.8 601.2C505.7 601.2 506.6 601.2 507.5 601.2L507.5 601.2C509.2 601.2 511.0 601.3 512.7 601.2ZM602.3 617.4C601.8 616.4 603.0 615.6 603.8 616.2C609.4 620.8 614.4 626.2 619.8 631.0C625.2 635.8 630.8 640.3 636.5 644.6C642.2 648.9 648.1 653.1 654.1 657.1C659.1 660.4 664.2 663.0 669.5 665.7C671.9 666.0 674.1 667.2 675.9 669.5C678.8 673.0 679.1 679.8 675.1 682.9L674.4 683.4C669.8 687.0 664.4 687.5 659.9 683.4C654.8 678.9 650.0 673.9 645.2 669.1L643.7 667.7C638.5 662.6 633.4 657.4 628.6 651.9L624.3 647.0C616.2 637.8 607.8 627.9 602.3 617.4ZM272.7 623.8C273.0 623.3 272.4 622.8 272.0 623.0C262.0 628.4 253.1 635.7 244.4 643.0L239.8 646.9C229.2 655.9 218.3 664.6 207.9 673.8C200.5 680.3 211.8 691.8 218.8 684.7C228.5 674.8 237.8 664.5 247.3 654.4C256.4 644.8 265.8 635.1 272.7 623.8ZM406.9 636.2L408.6 648.5C409.4 654.7 410.3 660.8 411.1 666.9C416.5 666.2 422.0 665.9 427.2 665.4C436.4 664.6 445.6 664.2 454.8 663.8C460.1 663.6 465.5 663.4 470.9 663.1C484.5 662.4 498.2 661.7 511.8 661.8C512.0 661.8 512.2 661.8 512.3 661.8L513.3 637.6L499.9 637.6C488.6 637.6 477.3 637.5 466.0 637.4C455.9 637.3 445.7 637.3 435.5 637.0L431.1 636.9C428.7 636.9 426.2 636.9 423.6 636.9C418.1 636.9 412.4 636.9 406.9 636.2Z" transform="translate(36.9 0.9)" fill="#1a1a1a" fill-rule="evenodd" stroke="none"></path></g><g transform="translate(225 0)"><g><g><path d="M185.6 0C242.4 0 301.1 44.0 321.9 72.0C346.0 104.5 365 260.4 356.0 313.3C347.1 366.2 302.9 423.9 226.1 423.9C149.3 423.9 102.6 414.4 100.7 400.7C98.8 386.9 50.0 310.5 50.0 310.5C50.0 310.5 0.1 296.4 0.0 262.9C-0.1 229.4 26.7 217.2 26.7 217.2C26.7 217.2 17.1 84.9 41.3 50.5C65.4 16.0 128.8 -8.2e-15 185.6 0Z" transform="translate(56.4 75.2)" fill="#a8703f" stroke="none"></path><path d="M163.1 0.0L162.1 0.0C128.7 -0.0 93.5 7.9 67.2 29.4C42.6 49.6 27.2 79.0 18.2 109.0C12.2 129.4 8.4 150.4 6.7 171.6C5.9 183.1 5.6 194.7 6.0 206.3C6.4 217.5 7.3 229.8 11.7 240.2C11.8 240.5 12.0 240.7 12.2 240.8C11.5 241.4 10.8 242.0 10.2 242.6C3.7 249.0 1.0 257.7 0.2 266.6C-1.3 283.6 4.3 301.7 16.4 313.9C26.0 323.7 40.8 331.0 54.5 327.7C56.5 332.7 59.2 337.4 62.0 342.1L65.0 346.9C69.2 354.0 73.8 360.9 78.4 367.8L81.1 371.9C85.9 379.0 90.8 386.0 94.7 393.7C98.6 401.5 101.0 410.0 105.1 417.7C106.4 420.0 109.7 419.2 110.4 417.0C116.1 401.0 103.7 383.4 94.5 370.3C94.2 369.8 93.9 369.3 93.6 368.9L90.9 365.1C85.5 357.4 80.0 349.7 74.2 342.3C69.8 336.7 65.3 330.6 60.2 325.6C62.1 323.9 61.3 320.1 58.7 319.5L57.5 319.3C46.1 316.9 34.9 314.6 26.1 306.3C16.6 297.4 12.0 284.3 12.0 271.4C12.0 264.7 13.0 257.4 17.5 252.2C21.5 247.5 28.1 243.8 33.8 241.7C44.8 237.5 58.7 239.5 67.6 247.4C68.0 247.8 68.4 248.1 68.8 248.5C69.0 248.7 69.2 248.8 69.5 248.7L69.5 248.8C70.0 250.6 71.6 251.7 73.4 251.8C80.2 252.3 87.0 252.8 93.7 253.3C95.3 253.4 97.1 252.4 97.8 251.0C100.1 246.5 99.5 240.6 98.9 235.2C98.8 233.7 98.6 232.2 98.5 230.8C98.1 223.5 96.8 182.1 94.0 169.3C94.0 169.3 94.0 169.3 94.0 169.3C97.3 170.3 99.5 168.9 102.0 167.2L108.0 162.8L112.6 159.5C117.1 156.3 126.1 152.1 127.8 146.4C128.5 144.1 127.5 141.9 126.5 139.8C126.4 139.5 126.3 139.3 126.2 139.0L126.1 138.9C124.1 134.2 116.2 104.4 112.7 103.2C100.6 99.0 88.4 95.0 76.3 90.9C70.3 88.9 64.4 86.9 58.6 84.5C54.1 82.6 49.8 80.2 45.3 78.4C59.1 82.0 73.1 84.4 87.4 86.1L87.6 86.1C95.4 87.0 124.2 90.5 126.7 90.8L129.2 91.1C153.8 93.4 178.8 93.2 203.7 93.0C211.6 93.0 219.5 92.9 227.4 93.0L277.1 93.1L289.6 93.1C293.7 93.1 297.8 93.1 302.0 93.1C306.0 93.1 310.0 93.1 313.9 93.1C314.7 93.1 315.5 93.1 316.2 93.1C319.2 93.2 322.2 93.3 324.9 91.8C325.7 91.3 326.0 90.2 325.6 89.4C325.7 89.2 325.9 89.1 326.0 88.9C326.0 92.3 326.0 95.7 326.5 99.2C327.3 105.0 328.1 110.7 329.3 116.4C331.5 127.4 333.9 138.4 336.1 149.4C340.6 171.8 344.4 194.4 347.4 217.0C350.4 239.6 352.5 262.3 353.8 285.0L354.0 286.9C354.0 288.3 354.1 289.6 354.2 291.0C355.5 311.0 356.7 331.7 349.9 350.8C346.2 361.3 340.6 371.2 333.7 380.0C331.5 382.9 329.1 385.5 326.6 388.1L323.3 391.6C321.2 393.8 319.3 396.2 317.5 398.7C308.0 405.2 299.2 412.4 288.6 417.4C276.1 423.2 262.7 427.0 249.0 428.8C219.7 432.8 189.4 429.5 162.5 417.1C161.6 416.6 160.1 417.6 160.9 418.7C170.1 431.4 186.3 438.1 201.3 440.7C217.1 443.4 233.1 443.8 249.0 441.9C264.5 440.1 279.9 436.3 294.0 429.5C302.6 425.4 311.4 420.2 318.3 413.4C322.5 411.8 326.8 410.1 330.6 407.6C335.3 404.4 339.1 400.2 342.7 395.9C349.4 387.8 355.3 379.0 359.9 369.5C364.8 359.2 368.1 348.5 369.4 337.2C370.5 327.4 370.0 317.5 369.4 307.7L368.9 298.3C366.0 251.3 360.3 204.4 351.6 158.1C349.1 145.2 346.6 132.3 343.4 119.5C341.7 113.0 339.9 106.5 337.6 100.1L337.4 99.4C336.5 96.8 335.7 94.1 334.5 91.7C333.1 88.9 331.3 86.3 329.8 83.5C329.5 83.1 328.4 81.4 328.3 81.3L327.2 79.8C289.8 29.3 225.9 0.4 163.1 0.0ZM44.2 266.1C40.9 264.2 35.1 261.2 31.4 262.9C29.6 263.7 28.2 265.3 29.8 266.9C30.1 267.3 30.9 267.0 30.9 266.4L30.9 266.4C31.1 265.0 39.0 270.4 39.8 271.0L40.4 271.5C41.0 272.0 41.6 272.5 42.2 273.0C38.1 273.2 34.4 275.1 34.1 279.8C33.9 282.6 36.5 284.4 38.9 284.7C41.3 284.9 42.7 283.7 44.1 282.4C44.8 281.8 45.4 281.3 46.1 280.8C46.7 280.4 47.4 280.1 48.1 279.9C51.2 284.5 53.0 289.6 53.8 295.1C54.8 301.9 66.4 299.2 64.3 292.3C61.1 281.6 54.2 271.9 44.4 266.2L44.2 266.1Z" transform="translate(50.9 62.0)" fill="#1a1a1a" fill-rule="evenodd" stroke="none"></path></g></g><g transform="translate(159 186)"><g><path d="M140.6 0.4L139.1 0.1C137.5 -0.1 135.8 -0.0 134.3 0.5C132.8 1.1 131.5 2.2 130.6 3.7C129.4 5.7 129.3 7.3 129.8 9.5C130.3 11.3 131.2 12.5 132.4 13.5C133.7 14.4 135.3 15.0 137.0 15.2C144.8 16.1 152.5 17.8 159.9 20.3C163.4 21.4 166.7 23.0 170.0 24.6L172.8 26.0C175.4 27.2 178.1 28.4 181.5 29.3C181.8 29.4 182.0 29.5 182.3 29.5C183.2 29.2 183.4 28.9 183.6 28.6L183.7 28.5C183.9 28.2 184.2 27.8 183.9 25.6C176.5 10.2 156.2 3.7 140.6 0.4ZM43.5 4.8L45.4 4.5C51.2 3.4 58.4 2.5 62.6 7.2C64.7 9.6 65.5 14.2 62.6 16.6C58.7 19.7 54.6 19.6 50.2 19.5C48.7 19.5 47.1 19.4 45.5 19.5C40.4 19.8 35.6 20.6 30.7 22.0C19.9 25.1 11.1 30.7 2.0 36.9C0.8 37.7 -0.4 36.2 0.1 35.0C5.4 24.6 15.7 16.1 26.0 10.9C31.5 8.1 37.5 5.8 43.5 4.8ZM29.9 50.1C30.7 39.7 46.5 37.4 48.1 47.6C49.5 56.8 47.8 65.2 43.7 73.5C39.8 81.4 29.8 77.7 29.1 70.5C28.3 63.4 28.9 59.2 29.4 54.9C29.6 53.3 29.8 51.8 29.9 50.1ZM159.2 41.8C155.4 40.7 152.2 42.6 150.0 45.5C149.7 45.8 149.5 46.2 149.3 46.5C142.5 52.8 145.1 65.6 150.5 72.0C153.8 75.9 161.1 74.8 163.4 70.3C167.5 62.1 171.0 45.2 159.2 41.8ZM128.7 119.0C136.8 107.6 125.3 96.9 117.8 92.3C115.8 90.9 117.4 86.2 121.6 86.9C160.0 93.5 140.1 159.7 91.1 123.4C85.2 118.7 92.3 108.3 98.6 112.3C98.9 112.6 99.2 112.8 99.6 113.1C106.7 118.6 119.6 128.6 128.7 119.0ZM93.5 188.9C86.8 186.1 80.8 181.6 76.4 175.7C74.9 173.7 74.5 171.5 74.8 169.6C75.2 167.4 76.5 165.4 78.3 164.0C80.1 162.7 82.3 162.0 84.5 162.4C86.3 162.7 88.2 163.7 89.7 165.8L90.0 166.2C92.6 169.8 96.0 172.7 99.9 174.5C103.6 176.3 107.8 177.2 112.1 176.7C120.3 175.7 126.0 171.3 132.0 165.3C132.7 164.5 133.5 163.7 134.2 162.9C134.7 162.2 135.4 161.7 136.1 161.5C136.9 161.2 137.8 161.2 138.7 161.5C139.5 161.8 140.2 162.3 140.7 163.0C141.2 163.7 141.4 164.6 141.3 165.5C140.8 171.8 137.5 177.4 132.9 181.8C127.7 186.6 120.9 190.0 114.4 191.2C107.3 192.5 100.1 191.5 93.5 188.9Z" transform="translate(53.0 52.0)" fill="#1a1a1a" fill-rule="evenodd" stroke="none"></path></g></g><g transform="translate(123 338)"></g><g transform="translate(47 241)"><g><path d="M375.5 33.9C378.2 31.6 383.0 31.1 386.4 31.1C394.0 32.5 390.8 44.1 376.3 36.9C398.1 128.0 258.7 131.9 282.2 45.3C268.1 41.9 253.2 41.6 240.3 48.1C251.5 87.8 214.4 125.9 171.7 116.1C144.1 109.7 125.7 88.4 134.3 57.0C128.8 58.7 118.7 57.3 115.6 53.0C104.7 52.1 93.9 50.8 83.2 49.5C59.0 46.5 35.0 43.6 10.4 45.1C7.1 45.5 7.3 47.9 7.5 50.3C7.6 52.6 7.8 54.9 4.5 55.4C-3.0 54.7 -0.0 41.9 5.3 39.8C13.0 34.3 78.5 39.8 116.1 49.6C121.0 46.3 128.5 47.3 134.4 48.1C135.4 48.2 136.3 48.4 137.2 48.5C144.5 30.0 168.2 6.9 192.0 10.8C213.7 12.0 232.0 20.6 239.5 45.2C250.8 34.9 271.4 31.6 284.5 39.4C291.7 23.0 304.5 10.8 321.7 5.2C343.5 -10.2 368.7 11.0 375.5 33.9ZM358.3 87.4C346.1 100.0 325.9 103.6 309.7 96.8C268.2 79.5 288.5 25.4 320.5 10.9C324.5 9.9 329.8 7.6 334.7 7.0C334.9 7.0 335.1 7.0 335.4 7.0C335.9 7.1 336.5 7.2 337.3 6.9C372.5 10.8 380.6 65.5 358.3 87.4ZM164.9 105.9C185.6 114.3 210.9 108.7 224.5 90.6C249.9 57.3 225.5 0.9 166.5 23.0C138.5 41.8 124.0 89.8 164.9 105.9ZM135.9 50.6C135.9 50.6 135.8 50.6 135.8 50.6C136.0 50.5 136.2 50.4 136.4 50.3C136.4 50.5 136.3 50.6 136.2 50.8C136.1 50.7 136.0 50.7 135.9 50.6Z" transform="translate(13.9 7.9)" fill="#1a1a1a" fill-rule="evenodd" stroke="none"></path></g></g></g></g></svg></template>
+<template id="scene-tpl">
+<div class="scene" data-face="guarded" data-lean="back" role="img" aria-label="Elena sitting in an armchair in a counseling office">
+<svg class="room" viewBox="0 0 500 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6c98e"/><stop offset="1" stop-color="#f2e3c4"/></linearGradient>
+  <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#f3c55a" stop-opacity=".45"/><stop offset="1" stop-color="#f3c55a" stop-opacity="0"/></radialGradient></defs>
+  <rect width="500" height="600" fill="var(--wall)"/>
+  <rect x="0" y="0" width="500" height="22" fill="var(--wall2)"/>
+  <g transform="translate(300 70)"><rect width="150" height="190" rx="6" fill="url(#sky)"/><rect width="150" height="190" rx="6" fill="none" stroke="#f7f3ea" stroke-width="10"/><path d="M75 0v190M0 95h150" stroke="#f7f3ea" stroke-width="6"/><path d="M8 150q30-28 60-8t74-10v58H8z" fill="#9db58f" opacity=".7"/></g>
+  <g transform="translate(40 120)"><rect width="110" height="78" rx="4" fill="#f7f3ea"/><rect x="8" y="8" width="94" height="62" fill="#c98e6a" opacity=".55"/><circle cx="70" cy="30" r="12" fill="#f3c55a" opacity=".8"/></g>
+  <circle cx="70" cy="330" r="110" fill="url(#glow)"/>
+  <g transform="translate(55 250)"><path d="M0 0h34l-6 40H6z" fill="#f3d98c"/><rect x="15" y="40" width="4" height="210" fill="#3b3a36"/><ellipse cx="17" cy="252" rx="22" ry="6" fill="#3b3a36"/></g>
+  <rect x="0" y="500" width="500" height="100" fill="var(--floor)"/>
+  <ellipse cx="250" cy="548" rx="210" ry="34" fill="#d9c7a8" opacity=".55"/>
+  <g transform="translate(410 400)"><path d="M10 100h50l-8-64H18z" fill="#c96f4a"/><path d="M35 40C20 10 0 0 5-30c18 10 28 30 30 70zM35 40c5-40 20-60 40-62-2 30-18 50-40 62zM35 40c-2-30 2-55 10-75 10 25 6 50-10 75z" fill="#4f7a52"/></g>
+  <g transform="translate(250 330)"><rect x="-150" y="0" width="300" height="200" rx="40" fill="#7c5a87"/><rect x="-170" y="70" width="60" height="140" rx="26" fill="#6b4c76"/><rect x="110" y="70" width="60" height="140" rx="26" fill="#6b4c76"/><rect x="-120" y="150" width="240" height="60" rx="14" fill="#8a689a"/></g>
+</svg>
+<div class="elena"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 1200"><g><g transform="translate(0 459)"><path d="M0 0L229 0L229 282L0 282L0 0Z" transform="translate(461.0 279.0)" fill="#c96f4a" stroke="none"></path><path d="M478.2 10.0C451.8 -8.0 389.8 0.3 365.2 19.1C356.4 26.3 355.9 33.1 355.3 40.4C355.2 42.1 355.1 43.9 354.8 45.6L354.7 46.3C353.5 54.3 348.0 62.9 347.4 73.2C344.8 71.7 342.4 70.0 340.0 68.4C334.9 64.9 330.3 61.7 326.6 61.7C310.1 62.0 303.4 85.0 287.8 97.5C273.9 106.2 256.2 106.9 240.2 109.0L238.7 109.2C184.3 116.9 137.0 151.3 104.7 194.7C30.0 301.1 23.2 439.0 3.8 563.6C3.5 568.0 3.0 572.6 2.5 577.4C-1.0 611.8 -5.4 653.4 25.3 674.5C24.9 674.6 23.8 674.6 22.6 674.5C19.7 674.4 15.8 674.2 17.7 676.2C55.8 687.7 96.5 685.2 134.7 675.1C133.2 685.5 131.7 696.0 130.2 706.4C129.4 711.6 132.2 716.9 138.1 716.9C299.7 715.8 461.4 711.9 623.0 709.8L627.4 709.8C659.4 709.4 691.5 709.3 723.6 710.4C735.2 710.8 746.6 712.2 758.1 713.2C767.0 713.6 772.6 703.0 768.2 695.5C766.4 691.3 764.4 687.7 761.9 684.1C775.9 601.7 756.5 521.2 737.3 441.1C729.9 410.2 722.4 379.4 717.0 348.5C702.1 239.2 683.4 143.0 559.9 123.3C557.1 116.6 556.9 102.5 552.8 97.5C549.5 86.9 530.6 79.2 519.1 84.6C507.0 57.5 504.2 28.1 478.2 10.0ZM504.1 341.1C506.1 339.8 595.8 327.7 630.4 351.8C638.2 357.1 635.9 395.2 633.4 430.7L632.4 444.9C627.8 453.9 618.9 482.8 611.1 494.3C596.7 515.8 553.3 525.7 528.4 516.2C516.4 512.2 498.3 506.1 492.3 494.3C486.6 481.1 493.0 467.8 499.6 454.4C503.4 446.6 507.2 438.7 508.7 430.7C509.3 427.3 507.5 423.6 505.7 419.9C504.3 417.0 502.9 414.1 502.7 411.4C502.8 410.0 502.9 408.3 503.0 406.5C503.3 402.1 503.6 397.0 502.7 393.7C501.4 388.8 499.4 384.4 497.4 380.2C493.6 371.9 490.1 364.2 492.3 354.6C486.7 356.7 483.1 350.8 488.0 349.2C490.4 348.9 492.8 348.5 495.2 348.2C497.6 344.4 499.6 344.1 504.1 341.1Z" transform="translate(29.0 -16)" fill="#e3b48c" fill-rule="evenodd" stroke="none"></path><path d="M335.2 6.0L325.3 0C309.8 1.3 303.0 23.5 287.8 35.7C274.3 44.1 257.3 45.0 241.8 46.9L240.2 47.1L238.7 47.3C184.3 55.1 137.0 89.4 104.7 132.9C30.0 239.2 23.2 377.1 3.8 501.8C3.5 506.2 3.0 510.8 2.5 515.5C-1.0 550.0 -5.4 591.6 25.3 612.6C24.9 612.8 23.8 612.7 22.6 612.7C19.7 612.6 15.8 612.4 17.7 614.3C55.8 625.9 96.5 623.3 134.7 613.2C133.2 623.7 131.7 634.1 130.2 644.6C129.4 649.8 132.2 655.0 138.1 655.0C299.7 654.0 461.4 650.0 623.0 648.0L627.4 647.9C659.4 647.5 691.5 647.4 723.6 648.5C735.2 648.9 746.6 650.3 758.1 651.3C767.0 651.7 772.6 641.1 768.2 633.6C766.4 629.4 764.4 625.9 761.9 622.2C775.9 539.9 756.5 459.4 737.3 379.3C729.9 348.4 722.4 317.5 717.0 286.6C702.1 177.4 683.4 81.1 559.9 61.5C557.1 54.7 556.9 40.7 552.8 35.7C550.3 27.8 539.2 21.5 529.0 21.0L530.8 26.4L514.2 42.0C476.3 68.1 457.3 83.1 457.3 87.1C457.3 90.8 458.2 98.1 460.1 109.0L460.5 111.5L441.1 130.8Q409.6 99.3 409.6 90.3L409.6 45.8Q409.6 39.2 392.9 34.5L335.2 6.0ZM463.5 261.3Q455.0 261.3 428.7 287.6L427.2 288.3C406.0 298.1 392.0 306.7 385.1 313.9L384.9 314.2Q374.4 325.3 343.6 373.6L313.8 391.2L302.5 391.2L294.5 449.4L313.8 491.0L357.5 476.3L428.7 457.5L469.6 416.1L492.6 408.3C489.8 416.4 488.8 424.4 492.3 432.5C498.3 444.3 516.4 450.3 528.4 454.3C553.3 463.9 596.7 454.0 611.1 432.5C618.9 421.0 627.8 392.0 632.4 383.0L633.7 364.5C636.1 330.4 637.9 295.1 630.4 289.9C595.8 265.8 506.1 277.9 504.1 279.3C499.6 282.2 497.6 282.5 495.2 286.4L493.9 286.5L501.0 276.9L498.5 275.5C480.5 266.0 468.9 261.3 463.5 261.3ZM497.4 318.3C493.6 310.1 490.1 302.3 492.3 292.8C492.0 292.9 491.7 293.0 491.4 293.0L491.4 309.4L502.2 330.0C500.9 325.9 499.1 322.1 497.4 318.3Z" transform="translate(29.0 45.8)" fill="#4f7f8c" fill-rule="evenodd" stroke="none"></path><path d="M358.5 5.7C357.9 -1.9 369.8 -1.8 370.4 5.7C371.7 22.2 368.0 38.6 359.9 53.2C359.9 53.3 359.8 53.4 359.7 53.5C364.8 56.1 369.8 58.6 375.0 60.8C381.7 63.7 388.4 66.3 395.3 68.5C401.6 70.5 409.2 71.3 414.5 75.5C424.8 83.8 421.8 100.4 419.6 112.2C419.5 112.9 419.4 113.7 419.2 114.4L418.9 116.2C417.8 122.3 417.1 128.6 419.6 134.4C422.4 140.6 427.9 145.3 432.9 149.7L433.9 150.6C438.2 154.6 443.2 159.5 446.5 164.9C449.4 158.8 453.4 153.9 457.6 148.3C460.1 145.1 459.1 143.6 457.5 141.1C457.1 140.5 456.7 139.8 456.3 139.1C454.2 135.4 453.2 131.4 453.9 127.1C455.1 119.2 461.4 113.5 467.6 109.2C475.0 104.2 483.3 100.4 491.0 95.8C506.7 86.1 522.0 75.1 535.8 62.8C536.2 62.5 536.9 62.9 536.6 63.4C525.7 80.0 512.9 94.3 497.2 106.5C490.8 111.4 484.1 115.5 477.4 119.8L475.4 121.0C472.7 122.8 469.3 125.1 468.1 128.1C467.2 130.4 468.5 132.2 469.8 134.1C470.2 134.7 470.6 135.3 470.9 135.9C475.4 143.8 473.2 151.1 467.9 157.8L467.7 158.1C462.4 164.6 458.4 170.7 456.5 179.0C452.4 196.9 458.1 215.5 464.1 232.3L464.3 233.0C467.6 242.0 471.0 251.0 473.8 260.2L474.6 262.7C477.2 271.2 479.3 279.5 476.4 288.2C475.4 291.2 471.4 291.9 469.7 289.1C463.8 279.3 462.3 267.5 458.6 256.7C455.0 246.1 450.9 235.8 447.4 225.3C442.9 211.7 439.9 197.0 441.5 182.8C441.5 182.7 441.4 182.6 441.4 182.5L440.2 180.0C437.1 173.3 434.1 167.3 428.5 161.9C422.5 156.3 416.1 151.3 411.5 144.5C403.8 133.2 405.6 120.9 407.4 108.6C408.0 104.7 408.5 100.9 408.8 97.1L409.0 95.1C409.2 91.7 409.3 87.2 407.1 84.8C404.7 82.2 398.9 81.5 395.6 80.4C387.1 77.4 378.8 73.9 370.8 69.7C363.3 65.7 355.9 61.3 349.1 56.1L345.7 53.5C340.2 49.4 334.5 44.9 330.9 39.3C330.5 38.7 331.2 37.6 332.0 38.0C338.1 40.4 343.6 44.4 349.3 47.8C349.4 47.6 349.5 47.4 349.7 47.2C356.7 34.4 359.6 20.2 358.5 5.7ZM522.7 22.9C524.3 15.6 513.0 12.6 511.1 20.0C507.0 35.9 512.4 53.5 525.3 63.8C531.2 68.6 539.7 60.2 533.7 55.4L533.4 55.1C523.9 47.3 519.5 35.1 522.6 23.1L522.7 22.9ZM330.0 40.1C331.5 37.2 327.9 34.5 325.5 36.6C315.5 45.5 305.2 55.1 294.1 62.4C290.8 64.6 289.1 69.4 291.1 72.9C275.5 79.8 257.9 81.2 241.2 83.4C224.8 85.7 208.7 89.3 193.0 94.6C177.3 100.0 162.1 107.0 148.6 116.7C134.2 127.1 123.5 140.2 113.3 154.6C92.0 184.7 76.7 218.3 63.6 252.6L62.3 255.9C48.0 293.4 36.2 331.9 27.2 371.0C22.1 393.0 17.8 415.3 14.1 437.5C12.2 448.5 10.6 459.6 9.1 470.7C8.8 472.8 8.5 474.9 8.2 477.1C6.8 486.5 5.4 496.0 6.5 505.3C6.8 507.7 8.0 509.6 9.5 511.0C6.5 522.9 4.6 535.2 3.0 547.3C0.6 565.3 -0.3 583.7 0.1 601.8C0.4 616.5 1.4 631.8 8.5 645.0C15.7 658.5 29.2 666.7 43.5 670.6C76.1 679.4 109.3 668.5 139.2 655.6L141.9 654.4L144.0 653.5C141.4 661.3 140.3 669.7 137.4 677.5C136.3 680.6 138.2 684.6 141.0 686.2L141.4 686.5L141.7 686.6C143.8 687.7 146.5 687.7 148.5 686.5L148.9 686.3C149.1 686.1 149.4 685.9 149.6 685.6L149.6 685.7L149.7 685.6L149.9 685.4L149.9 685.5L150.1 685.2C152.3 683.2 153.0 680.6 152.5 677.5L152.3 676.3C151.0 667.8 151.6 659.2 149.9 650.8C178.2 638.1 206.1 624.1 233.3 609.2C250.3 599.9 267.0 590.2 283.3 580.0C291.4 574.9 299.4 569.8 307.3 564.6L307.8 564.2C315.9 558.9 324.8 554.2 330.0 546.0C331.9 543.0 331.0 539.9 328.9 537.9C330.4 536.6 331.3 534.6 331.6 532.5C343.6 525.4 357.5 521.8 371.1 518.8L372.4 518.5C390.5 514.6 408.8 511.6 425.9 504.2C434.2 500.7 441.9 496.0 448.6 490.1C456.1 483.5 461.6 475.1 468.7 468.2C472.1 464.9 475.8 462.2 480.3 460.4C481.3 460.0 482.4 459.7 483.4 459.3C485.8 467.9 488.6 476.5 494.0 483.6C500.3 491.8 509.2 496.4 519.3 498.0C530.7 499.8 542.5 499.9 554.0 500.5C556.3 500.6 558.7 500.8 561.1 500.9C570.8 501.6 580.9 502.3 590.2 499.7C609.4 494.4 622.0 473.2 630.0 456.0L630.4 455.0C638.9 436.5 643.4 416.6 645.1 396.4C647.2 373.0 645.1 349.4 640.7 326.3C640.3 324.7 638.8 323.5 637.3 323.0C598.1 311.0 553.5 306.3 513.3 316.5C513.7 314.7 513.5 312.9 512.8 311.1C510.9 306.6 505.9 305.4 501.7 304.1L501.1 303.9C495.5 302.0 489.8 300.1 484.1 298.2L484.0 298.2C474.6 295.1 465.0 292.0 455.9 297.6C451.7 300.2 448.1 303.8 445.0 307.5C443.1 309.7 441.3 312.0 439.5 314.2C439.2 314.6 438.3 316.0 437.5 317.4L435.9 320.1C435.9 320.0 435.9 319.9 435.8 319.9C434.7 319.4 434.2 319.7 433.3 320.5C433.0 320.8 432.9 321.3 432.9 321.8C417.2 326.2 402.2 333.2 390.1 344.4C375.2 358.2 365.8 376.9 354.8 393.7C348.8 402.8 341.9 411.9 333.8 419.2C329.8 422.8 325.4 425.7 320.8 427.8C320.7 427.7 320.6 427.6 320.5 427.4C316.8 424.0 310.9 422.3 306.6 424.7C306.6 424.7 306.6 424.7 306.6 424.7L306.3 424.7C306.3 424.7 306.3 424.7 306.2 424.7L306.0 424.7C304.4 422.3 301.2 420.8 297.9 422.7C267.3 439.9 235.9 455.8 203.8 470.0C193.9 474.5 183.8 478.8 173.7 483.0C173.8 481.0 172.9 478.9 171.3 477.1C170.1 475.6 168.0 475.6 166.4 476.5C177.5 462.8 178.0 444.5 178.6 426.8L178.8 422.1C179.1 413.0 179.6 404.0 180.0 395.0C181.0 375.3 182.0 355.7 181.9 336.0C181.8 334.9 179.9 334.5 179.7 335.7C176.1 358.9 173.7 382.3 171.4 405.6L170.1 419.0C168.4 436.9 170.0 461.3 153.7 473.4C152.2 474.5 151.2 476.4 151.0 478.2C145.4 476.8 139.7 475.8 134.1 474.8L130.8 474.2C128.8 473.9 126.8 473.5 124.7 473.1C117.6 471.6 110.1 470.2 103.0 470.6C102.4 470.7 102.1 471.5 102.7 471.9C110.8 476.0 120.4 477.8 129.1 480.5C138.4 483.5 147.8 487.0 157.2 489.3C157.6 489.4 157.9 489.4 158.2 489.4L155.5 490.5C139.4 497.0 122.9 502.9 107.0 509.9C106.1 510.3 106.8 511.6 107.7 511.5C124.0 508.5 140.2 503.6 155.9 498.4L159.3 497.3C176.0 491.8 192.4 485.8 208.7 479.1C240.3 466.1 271.2 451.4 301.2 434.9C300.8 437.2 300.6 439.6 300.2 441.8C299.4 447.4 298.6 453.0 297.9 458.6C297.7 460.2 297.5 461.7 297.3 463.3C296.2 472.9 295.0 482.5 295.4 492.2C295.9 506.1 300.6 523.4 311.7 533.0C310.1 535.4 310.9 538.2 312.8 539.9C309.0 542.2 305.4 545.0 301.6 547.6C295.0 552.0 288.4 556.4 281.7 560.8C268.0 569.6 254.2 578.2 240.3 586.4C212.9 602.7 184.8 617.7 155.9 631.3C154.7 631.8 153.6 632.4 152.4 632.9C125.4 645.6 96.1 659.4 65.7 659.0C52.1 658.8 36.5 655.7 26.4 645.9C16.7 636.4 14.4 621.8 13.4 608.9L13.3 606.4C12.0 588.7 11.8 570.9 12.2 553.1C12.5 542.4 13.3 531.8 14.1 521.1L14.8 513.2C17.9 513.3 21.0 511.6 22.4 507.4C25.5 497.7 25.7 487.3 26.9 477.2C28.0 467.7 29.3 458.3 30.7 448.9C33.6 429.3 37.1 409.9 41.5 390.6C50.1 352.7 60.8 315.2 73.5 278.5C85.8 243.1 99.7 208.2 119.5 176.4C128.3 162.1 138.0 147.6 150.4 136.2C162.1 125.4 176.2 117.5 190.6 110.9C206.9 103.5 224.2 98.5 241.6 94.2L243.4 93.7C260.8 89.4 277.9 85.0 292.8 75.0C302.5 83.4 311.3 91.9 319.5 101.9C327.8 112.0 335.7 122.3 345.2 131.4C354.6 140.5 365.3 147.6 377.6 152.2C390.4 157.0 404.1 158.4 415.8 165.7C418.0 167.1 420.7 164.3 419.4 162.1C412.7 150.8 399.9 145.1 388.0 140.9L385.6 140.1C373.7 135.9 363.9 129.6 355.0 120.6C346 111.5 338.4 101.1 330.3 91.1C324.1 83.3 317.4 74.9 309.6 68.2C312.7 65.0 315.7 61.7 318.4 58.3C323.0 52.6 326.5 46.5 330.0 40.1ZM536.9 52.2C536.6 51.3 537.7 50.4 538.5 51.0C543.2 54.0 547.3 58.1 551.6 61.6C556.4 65.5 561.3 69.4 566.2 73.1C573.3 78.7 565.0 88.8 558.7 82.8C550.1 74.6 540.6 63.8 536.9 52.2ZM566.6 95.1C567.0 87.1 555.9 86.6 553.5 93.3C551.5 98.6 551.0 104.2 548.7 109.4C546.3 114.5 543.6 119.5 540.7 124.3C534.9 133.8 528.5 143.5 521.6 152.2C515.0 160.6 504.4 164.1 494.1 160.9C492.0 160.3 489.9 159.0 487.7 157.7C482.5 154.7 477.0 151.6 472.0 155.6C471.5 156.0 472.0 156.9 472.6 156.7C476.9 155.3 480.7 158.7 484.2 161.9C485.8 163.4 487.4 164.9 488.9 165.7C493.0 168.1 497.7 169.2 502.4 169.6C513.4 170.4 523.0 165.5 530.3 157.5C538.4 148.7 545.9 139.3 552.4 129.2C555.8 123.9 558.6 118.5 561.0 112.8L561.3 112.2C563.6 106.6 566.2 101.1 566.6 95.1ZM567.4 100.4C565.9 100.0 565.4 102.1 566.8 102.7C602.3 117.3 638.6 132.4 663.9 162.4C688.9 192.0 701.2 230.9 709.5 268.1L710.0 270.4C718.6 309.1 726.1 348.0 733.5 386.9L738.4 412.9C741.7 430.3 745.0 447.6 748.2 465.0L748.8 468.2C752.7 488.7 757.0 509.0 759.9 529.6C763.4 554.0 765.7 578.6 766.8 603.3C767.9 628.0 766.7 652.5 765.1 677.1C764.6 685.6 778.9 687.8 780.2 679.1C786.9 635.6 783.2 590.6 777.1 547.1L776.7 544.1C770.6 501.8 762.4 460.0 753.8 418.2L752.0 409.9C742.6 365.0 734.2 320.0 724.9 275.2C716.5 234.8 705.9 194.4 680.4 161.1C667.2 144.0 650.7 130.1 631.2 120.8C611.7 111.5 591.2 106.1 570.3 101.1L567.4 100.4ZM475.4 308.1C476.1 308.3 476.7 308.5 477.3 308.7C481.5 310.2 485.6 311.6 489.8 313.0L489.8 313.0C490.5 313.3 494.3 314.8 497.6 315.9L499.1 316.4L498.5 317.2C498.4 317.3 498.3 317.4 498.1 317.5C496.9 318.8 495.8 319.9 494.8 321.4C494.7 321.5 494.7 321.5 494.7 321.6C482.6 312.4 463.4 315.4 448.9 318.2L446.1 318.7C451.7 314.1 458.1 307.2 465.2 306.1C468.6 305.5 472.1 306.8 475.4 308.1ZM320.8 317.6C321.8 317.4 322.8 317.2 323.8 316.9C327.3 316.0 331.0 315.1 334.4 316.4C336.6 317.3 337.7 319.9 335.8 321.8C332.6 325.0 327.9 325.2 323.5 326.0L323.2 326.0C318.0 327.0 312.9 327.9 307.7 328.7C298.0 330.4 288.3 331.8 278.6 333.0C268.6 334.2 258.5 335.3 248.5 336.1L244.6 336.5C236.1 337.1 227.3 337.7 218.9 336.4C217.7 336.2 217.9 334.4 218.9 334.1C228.1 331.3 238.1 330.6 247.5 329.4C257.5 328.2 267.6 326.9 277.5 325.3C287.5 323.7 297.5 322.1 307.4 320.2C311.9 319.4 316.4 318.5 320.8 317.6ZM573.6 318.7C553.5 316.6 533.3 317.0 513.0 317.6C511.4 322.9 505.8 327.4 500.3 327.6C504.6 334.1 505.0 342.9 502.0 349.8C508.4 352.3 513.9 356.9 517.2 363.4C521.8 372.3 521.2 382.3 516.7 390.6C520.6 394.2 522.9 399.9 522.6 405.3C522.4 411.3 518.8 416.4 515.8 421.4C512.6 426.8 512.5 431.5 511.5 437.6C510.0 446.4 504.1 451.8 496.4 455.1L496.8 456.7C498.8 464.4 501.3 472.5 506.9 478.1C514.2 485.4 525.4 485.3 535.0 485.7L535.5 485.8C544.3 486.2 553.1 486.7 561.8 487.2L568.4 487.6C578.5 488.1 588.3 488.2 596.5 481.5C610.0 470.6 619.2 452.6 625.1 436.6C637.4 403.0 637.5 366.2 631.9 331.2C613.0 325.1 593.4 320.9 573.6 318.7ZM490.0 336.1C486.7 328.3 474.6 328.5 467.8 329C450.5 330.1 431.7 334.5 416.3 342.6C400.4 351.0 389.6 364.4 380.0 379.3L379.6 379.9C370.2 394.5 361.2 411.8 346.5 421.8C339.0 426.9 330.3 431.6 321.2 433.6C320.6 434.7 319.6 435.5 318.2 435.9L317.6 436.0C315.1 436.6 311.0 437.2 307.6 436.8C307.6 438.5 307.6 440.2 307.6 441.8C307.7 446.4 307.8 451.0 307.8 455.6C307.8 459.1 307.7 462.6 307.7 466.1C307.5 472.3 307.4 478.5 307.7 484.6C308.0 493.2 309.2 502.1 313.3 509.7C316.3 515.3 320.3 519.0 325.1 522.6C336.9 515.4 350.2 511.0 363.7 507.7C380.1 503.7 396.9 501.1 412.8 495.7C420.5 493.1 427.9 489.7 434.6 485.1C441.7 480.2 447.2 473.5 452.8 467.0L453.6 466.0C459.3 459.5 465.6 453.2 473.6 449.7C480.6 446.6 489.7 446.1 495.8 441.3C499.0 438.9 499.2 435.3 499.6 431.6C496.5 432.0 493.4 431.6 490.3 431.2C489.4 431.0 488.6 430.9 487.7 430.8L485.7 430.6C482.0 430.1 478.4 429.7 474.8 428.7C474.2 428.6 474.2 427.5 474.8 427.4C479.1 426.3 483.3 425.8 487.7 425.3L488.7 425.2C489.2 425.1 489.7 425.0 490.2 425.0C493.7 424.5 497.3 424.0 500.7 424.7C501.4 422.1 502.4 419.6 503.8 417.0C505.8 413.5 509.5 409.4 510.1 405.3C510.2 404.0 509.9 402.6 509.3 401.5L509.1 401.1C508.9 400.7 508.6 400.2 508.2 399.9C508.1 400.0 508.0 400.1 507.8 400.1C504.8 401.1 502.2 399.6 500.8 397.4C496.9 397.8 492.8 397.9 488.9 397.9C486.9 398.0 484.9 398.0 483.1 398.1L477.5 398.3C471.5 398.6 465.3 398.7 459.7 397.5C459.0 397.4 458.7 396.1 459.5 395.7C466.4 392.8 474.7 391.9 482.1 390.7C486.2 390.1 490.3 389.6 494.4 389.1C497.2 388.7 500.1 388.1 502.9 387.9C510.0 379.1 506.2 365.1 496.3 361.3C493.4 362.5 490.8 362.2 487.9 361.9C487.1 361.8 486.3 361.7 485.5 361.6C481.5 361.3 477.6 361.0 473.6 361.0C470.4 361.1 467.1 361.4 463.8 361.8C459.0 362.3 454.1 362.8 449.5 362.3C448.2 362.1 447.0 360.4 448.3 359.4C454.3 354.5 462.9 352.9 470.5 351.8L472.1 351.6C474.7 351.3 477.8 350.8 481.0 350.5C481.7 349.1 483.0 348.0 485.0 347.8C485.6 347.7 486.2 347.6 486.8 347.6L486.7 347.5C491.5 347.3 491.3 339.2 490.0 336.1ZM682.3 356.9C682.8 356.2 683.9 356.6 683.7 357.4C678.3 379.7 673.2 401.9 669.9 424.5C664.4 462.2 664.9 500.2 665.3 538.2C665.4 541.4 665.4 544.7 665.5 547.9L665.5 550.1C665.8 572.2 666.1 594.4 666.8 616.5C666.9 619.2 667.0 622.0 667.1 624.7C667.5 633.2 667.8 641.8 667.5 650.3C667.3 656.3 665.7 662.1 665.1 668.1C664.7 672.5 664.9 676.9 665.2 681.3C665.2 682.1 665.3 683.0 665.3 683.9C665.5 687.4 660.3 687.3 660.0 683.9L659.5 679.6C658.9 674.1 658.2 668.7 656.4 663.4C654.3 657.1 653.2 650.9 652.5 644.3C651.3 634.2 650.8 623.9 650.4 613.7L650.1 606.6C648.2 563.9 648.3 521.0 651.3 478.4L651.5 475.3C654.5 435.0 659.6 391.4 682.3 356.9ZM406.0 374.4L405.9 374.4C404.5 374.4 403.9 376.1 404.5 377.2C406.1 380.1 405.0 383.7 404.0 387.2C403.2 389.6 402.5 392.0 402.7 394.3C402.8 397.2 403.4 400.0 404.6 402.7C405.7 405.4 407.8 407.6 408.9 410.3C410.0 412.9 409.9 415.9 409.9 418.9C409.8 421.5 409.8 424.1 410.5 426.4C412.1 432.4 417.1 437.1 423.5 435.1C425.4 434.4 426.4 432.9 426.6 431.0C426.8 428.8 426.4 426.9 426.0 424.9L425.5 423.0C424.9 420.3 425.0 417.6 424.8 414.9C424.3 408.2 422.0 403.9 418.4 398.5C414.8 393.3 415.5 388.0 414.1 382.2C413.0 378.3 410.2 374.9 406.0 374.4ZM161.7 487.9C161.8 487.8 161.9 487.6 161.9 487.5L162.3 487.7L161.5 488.1L161.7 487.9ZM474.6 497.3C475.2 496.0 477.4 496.1 478.0 497.3C480.6 502.1 480.9 508.1 481.4 513.5L481.4 514.0C482.0 520.6 482.6 527.1 482.9 533.7C483.5 546.1 483.9 558.5 483.8 571.0C483.8 583.7 483.5 596.5 482.8 609.2L482.6 612.7C482.0 623.7 481.0 636.1 475.7 645.8C473.8 649.3 468.6 648.3 467.5 644.7C464.3 634.5 465.3 622.7 466.3 611.9C466.4 610.3 466.5 608.8 466.6 607.3L467.4 598.0C468.1 588.6 468.8 579.3 469.3 570.0C470.0 557.2 470.7 544.5 471.2 531.7C471.4 527.6 471.6 523.4 471.9 519.3L472.2 513.0C472.5 507.8 472.5 502.1 474.6 497.3ZM68.1 512.3L66.5 513.8C61.0 519.2 55.9 524.8 51.2 530.8C46.5 536.9 41.1 543.4 38.0 550.5C36.4 554.2 36.1 557.9 40.4 559.2C40.8 559.4 41.3 558.8 41.0 558.3L41.0 558.2C40.1 556.3 46.6 550.0 49.7 546.9C50.4 546.3 50.9 545.8 51.1 545.5L52.6 543.9C56.4 539.8 60.4 535.8 64.5 531.8C69.1 527.4 73.8 523.1 78.7 519.0C83.2 515.2 89.4 512.1 90.7 505.9C91.3 503.1 89.4 500.7 86.5 500.5C80.2 500.1 74.6 505.7 70.0 510.4C69.3 511.0 68.7 511.7 68.1 512.3Z" transform="translate(24 7.0)" fill="#1a1a1a" fill-rule="evenodd" stroke="none"></path></g><g transform="translate(225 0)"><g><g><path d="M473.9 458.9C462.5 405.3 455.2 351.1 448.6 296.8C445.4 270.5 442.9 244.1 440.0 217.8C437.2 193.2 434.0 168.6 427.6 144.7C421.7 122.5 413.0 100.6 400.2 81.4C388.2 63.5 373.0 48.1 355.7 35.2C321.4 9.8 277.6 -3.6 234.9 0.8C228.5 1.5 222.1 2.6 215.8 4.0C217.8 3.4 219.9 2.9 221.9 2.4C222.6 2.2 222.3 1.4 221.6 1.4C48.1 17.2 7.3 318.9 3.6 379.7C3.3 384.4 3.1 389.1 2.9 393.9C1.6 404.4 0.7 415.0 0.2 425.6C-0.2 437.9 -0.0 450.2 1.1 462.4C2.2 474.9 3.5 487.7 8.8 499.2C12.0 506.3 161.2 496.6 162.7 488.2C165.8 471.3 167.4 453.9 166.5 436.8C166.0 428.5 165.1 420.4 163.4 412.3C162.9 410.1 162.4 406.0 161.1 402.7C174.7 376.8 189.7 351.7 205.1 326.9C237.2 275.2 271.3 224.4 297.5 169.4C310.6 141.8 323.6 112.5 329.8 82.3L330.8 82.5C330.6 82.8 330.7 83.3 331.1 83.5C359.6 103.2 378.6 133.1 391 165.0C405.3 202.2 412.3 242.4 411.3 282.2C409.7 345.6 385.7 423.9 317.8 443.9C302.3 448.4 285.5 449.7 269.6 446.4C262.1 444.8 254.8 442.4 248.0 438.8C240.5 434.8 234.4 429.1 227.4 424.5C220.9 420.3 213.3 428.5 217.0 434.8C225.2 448.7 242.8 457.2 257.9 461.4C274.0 465.9 291.0 466.1 307.4 463.3C308.6 463.0 309.9 462.8 311.1 462.5C311.4 466.7 313.2 470.8 316.0 474.1C317.3 475.6 318.9 476.9 320.7 478.0C320.9 482.0 323.5 486.0 327.7 486.9C350.2 491.6 443.6 479.3 466.1 472.6C472.1 470.8 475.2 464.9 473.9 458.9" transform="translate(-7.9 41.9)" fill="#1a1a1a" stroke="none"></path><path d="M307.2 215.8C305.5 137.2 286.0 50.2 218.8 1.6C214.6 -1.4 208.2 0.0 204.6 3.6C201.7 4.1 199.0 5.9 197.3 9.1C157.6 81.6 115.8 152.9 71.9 222.9C43.8 268.1 9.6 313.4 5.1 368.3C4.3 369.3 -2.9 377.5 1.3 376.9C3.1 375.9 5.0 375.1 7.1 374.5C12.4 382.3 24.9 381.1 27.8 372.3C38.1 372.6 48.2 375.2 58.0 378.2C82.0 385.8 106.4 393.2 130.9 398.9C211.5 420.3 298.1 393.1 304.6 299.1C313.2 286.9 308.5 232.5 307.2 215.8L307.2 215.8Z" transform="translate(100 92.0)" fill="#e3b48c" stroke="none"></path></g></g><g class="ex ex-neutral" transform="translate(159 186)"><g><path d="M166.3 18.9C178.5 18.9 178.4 -0.3 166.3 0.0C138.0 0.8 109.7 0.9 81.5 2.5C67.7 3.3 53.9 4.3 40.2 6.3C33.1 7.4 26.1 8.6 19.1 10.0L18.6 10.1C12.7 11.3 5.1 11.8 0.2 15.3C-0.0 15.5 -0.1 16.0 0.2 16.2C4.2 18.1 9.2 18.0 13.9 18.0C15.4 18.0 16.9 18.0 18.2 18.1C20.5 18.2 22.8 18.3 25.1 18.4C24.8 19.6 24.6 20.9 24.3 22.0C23.4 26.4 22.4 31.5 23.2 36.0C23.3 36.4 23.3 36.7 23.4 37.1C23.4 37.2 23.4 37.2 23.4 37.3C23.4 37.4 23.4 37.5 23.4 37.6C23.5 40.1 24.4 42.9 26.7 44.3C27.1 44.6 27.5 44.7 27.8 44.8C28.6 45.7 29.6 46.3 30.7 46.8C32.0 47.4 33.6 48.1 35.1 47.9C36.1 48.3 37.1 48.6 38.0 48.6C39.7 48.6 41.0 47.8 42.1 46.8C42.6 46.5 43.1 46.2 43.7 45.7C45.4 44.0 46.1 41.9 46.6 39.6L46.6 39.6C47.8 37.6 48.3 35.2 48.7 33.2C49.1 30.4 49.2 27.4 48.8 24.6C48.5 23.0 48.2 21.1 47.5 19.6C47.4 19.3 47.3 19.1 47.1 18.9C55.1 19.0 63.0 19.0 70.9 18.9C74.5 18.9 78.0 18.9 81.5 18.9L99.2 18.9C110.9 18.9 122.7 18.9 134.5 18.8C134.5 19.2 134.6 19.5 134.8 19.9L135.2 20.9C133.1 28.9 134.3 37.8 140.4 43.8C143.9 47.3 149.9 46.5 152.4 42.2C156.3 35.8 157.5 26.6 155.3 18.9C159.0 18.9 162.6 18.9 166.3 18.9ZM113.8 60.3C121.3 64.9 132.8 75.6 124.7 87.0C115.6 96.6 102.7 86.6 95.6 81.1C95.2 80.8 94.9 80.6 94.6 80.3C88.3 76.3 81.2 86.7 87.1 91.4C136.1 127.7 156.0 61.5 117.6 54.9C113.4 54.2 111.8 58.9 113.8 60.3ZM102.9 176.5L100.8 177.0C93.5 179.0 86.4 181.4 79.5 184.4C78.5 184.9 78.7 186.6 79.8 186.7C87.7 187.9 95.7 188.3 103.7 188.2L104.1 188.2C105.3 188.2 106.5 188.2 107.6 188.2L107.7 188.2C114.6 188.3 121.7 188.4 126.7 183.0C128.8 180.7 128.4 177.3 125.8 175.6C119.4 171.7 112.6 173.7 105.9 175.6C104.9 175.9 103.9 176.2 102.9 176.5Z" transform="translate(57.0 83.9)" fill="#1a1a1a" fill-rule="evenodd" stroke="none"></path></g></g><g class="ex ex-guarded" transform="translate(159 186)"><g><path d="M152.2 2.4C143.6 -0.9 133.5 -0.8 125.2 3.2C117.4 7.0 111.4 14.8 109.6 23.3C108.3 29.1 108.5 41.0 116.0 42.7C116.1 42.8 116.2 42.7 116.3 42.6C118.8 39.4 119.2 34.8 120.8 31.1C122.7 26.8 125.5 22.4 129.6 19.9C136.4 15.7 147.2 17.1 152.0 23.8C152.7 32.7 167.6 34.3 169.6 24.8C171.9 14.5 161.4 6.2 152.8 2.6L152.2 2.4ZM164.4 67.7C162.9 66.6 161.2 66.0 159.4 66.0C157.6 66.0 155.9 66.6 154.4 67.7C152.9 68.8 151.5 70.4 150.4 72.4C148.2 76.1 146.8 81.3 146.8 87.1C146.8 92.9 148.2 98.1 150.4 101.9C151.5 103.9 152.9 105.5 154.4 106.6C155.9 107.7 157.6 108.3 159.4 108.3C161.2 108.3 162.9 107.7 164.4 106.6C165.9 105.5 167.3 103.9 168.5 101.9C170.6 98.1 172.0 92.9 172.0 87.1C172.0 81.3 170.6 76.1 168.5 72.4C167.3 70.4 165.9 68.8 164.4 67.7ZM77.3 71.8L78.0 71.7C81.9 71.0 83.8 71.2 87.2 73.9C89.8 75.9 89.0 79.8 87.2 81.9C84.5 85.0 81.9 85.0 78.5 85.0C77.9 85.0 77.3 85.0 76.6 85.1L76.3 85.1C72.7 85.2 69.1 85.3 65.5 85.4C64.5 85.4 63.5 85.4 62.5 85.4C62.6 94.6 57.3 101.5 50.3 106.8C45.9 110.3 40.2 106.3 38.6 102.0C37.2 98.5 36.9 94.2 37.6 90.3C37.9 88.9 38.4 87.3 39.2 86.0L39.5 85.6L39.4 85.1C39.4 85.1 39.4 85.0 39.4 84.9C39.4 84.9 39.4 84.8 39.4 84.8C33.0 84.4 26.5 83.7 20.1 82.9L18.0 82.6C12.5 81.9 4.5 81.7 0.0 78.1C-0.0 78.0 -0.0 77.8 0.1 77.7C2.5 76.4 5.0 76.4 7.7 76.3L8.1 76.3C11.1 76.1 14.0 76.0 17.0 75.9L20.0 75.8C27.5 75.6 35.1 75.2 42.7 74.8C44.0 74.8 45.3 74.7 46.7 74.6C48.0 74.0 49.5 73.7 51.0 73.6C52.2 73.6 53.3 73.7 54.4 74.1C57.2 73.9 59.9 73.6 62.7 73.4L65.5 73.1C69.4 72.7 73.4 72.6 77.3 71.8ZM120.8 117.3C128.3 121.9 139.8 132.6 131.7 144.0C122.6 153.6 109.7 143.6 102.6 138.1C102.2 137.8 101.9 137.6 101.6 137.3C95.3 133.3 88.2 143.7 94.1 148.4C143.1 184.7 163.0 118.5 124.6 111.9C120.4 111.2 118.8 115.9 120.8 117.3ZM97.0 206.5C97.0 206.4 96.9 206.4 96.9 206.5C97.1 210.8 98.3 214.8 100.6 218.5C100.6 218.6 100.7 218.6 100.7 218.5C98.4 214.8 97.2 210.8 97.0 206.5ZM105.8 223.9C108.0 223.6 110.3 223.0 112.5 222.4C118.0 221.0 123.6 219.6 128.7 222.0C132.1 223.7 133.7 229.2 131.4 232.3C128.0 237.0 124.4 237.8 118.7 238.3C114.5 238.6 110.2 238.6 106.0 238.1L104.9 238.0C97.3 237.0 89.5 234.9 83.6 229.9C82.4 228.8 83.1 226.6 84.6 226.2C91.5 224.8 98.8 224.9 105.8 223.9Z" transform="translate(49.9 26.9)" fill="#1a1a1a" fill-rule="evenodd" stroke="none"></path></g></g><g class="ex ex-sad" transform="translate(159 186)"><g><path d="M148.8 57.3C146.2 58.2 143.1 60.5 142.3 63.1C142.1 63.6 141.9 64.2 141.9 64.8C141.1 63.0 140.8 61.0 140.9 59.0C141.2 52.5 147.4 47.8 152.6 45.1C154.5 44.1 156.4 43.5 158.3 43.1L165.0 41.9L158.7 39.3C152.9 36.9 147.4 33.6 142.5 29.5C137.8 25.7 133.5 20.7 131.0 15.1C129.8 12.6 128.9 10.2 128.3 7.5L128.1 6.8C127.8 5.4 127.5 4.6 127.1 3.8C126.9 3.4 126.6 2.9 126.4 2.0C126.2 1.6 126.2 1.2 126.3 0.9C126.4 0.6 126.7 0.5 127.1 0.3C129.1 -0.3 132.5 0.1 133.9 0.7C137.3 2.0 140.3 5.0 143.2 7.8C144.6 9.2 146.0 10.5 147.3 11.6C156.1 18.9 167.0 23.0 177.7 24.0L178.4 24.1C181.2 24.3 183.8 25.4 185.7 27.3C187.3 28.9 188.4 31.2 188.4 33.9C188.4 36.5 187.2 39.1 185.3 40.9C183.6 42.7 181.2 43.8 178.6 43.7C176.8 43.7 175.0 43.5 173.2 43.3L166.6 42.4L171.6 46.8C172.6 47.6 173.6 48.6 174.4 49.8C179.1 56.1 181.1 65.7 180.9 73.4C180.8 74.9 180.4 76.4 179.7 77.7C179.0 78.8 178.1 79.8 176.9 80.4C175.5 81.2 174.3 81.6 172.7 81.6C170.9 81.6 169.4 81.1 168.2 80.1C166.7 79.0 165.6 77.3 164.8 75.4C163.8 72.9 163.7 70.2 163.6 67.6C163.5 65.8 163.4 64.0 163.1 62.2C162.7 59.9 161.7 57.0 160.4 56.0C158.4 54.7 153.3 55.7 150.1 56.8L148.8 57.3ZM73.5 21.5C76.2 21.4 78.7 20.2 80.5 17.9C81.9 16.0 82.6 13.4 82.5 11.0C82.3 8.9 81.6 6.8 79.9 5.4C77.6 3.5 75.0 2.1 72.3 1.7C69.9 1.3 67.5 1.6 65.0 2.9C62.0 4.6 60.2 7.0 58.2 9.6C58.0 9.9 57.7 10.2 57.5 10.5L56.9 11.2C52.1 17.3 46.1 22.8 39.5 26.9C32.9 31.1 26.0 34.0 18.4 36.1C14.5 37.1 10.6 37.8 6.6 38.2C5.7 38.2 4.9 38.3 4.0 38.3C2.7 38.4 1.3 38.4 0 38.8C3.4 41.4 8.8 42.2 13.0 42.8L14.7 43.1C21.9 44.1 29.0 43.7 36.1 42.4C43.3 41.0 50.3 38.3 56.7 34.7C60.3 32.7 63.7 30.2 66.8 27.5C68.2 26.2 69.6 24.9 70.9 23.6C71.2 23.2 71.6 22.8 72.1 22.2C72.3 21.9 72.5 21.7 72.7 21.5C72.9 21.5 73.2 21.5 73.5 21.5ZM67.8 65.8C65.7 63.4 63.7 61.3 60.6 60.0C56.9 58.6 52.5 58.4 48.7 59.5C44.3 60.8 40.9 63.6 38.4 67.3C36.1 70.5 34.6 74.4 33.7 78.1C32.1 76.3 31.3 74.3 31.0 72.2C30.3 68.7 30.8 65.1 32.0 61.7C34.6 54.1 41.0 47.3 48.4 44.4C56.9 41.1 67.3 42.2 75.1 46.9C79.1 49.3 83.7 53.4 86.0 57.5C87.5 60.2 87.6 63.1 86.6 65.5C85.5 68.2 83.2 70.4 80.1 71.6C78.7 72.1 77.2 72.0 75.8 71.7C74.0 71.2 72.3 70.1 70.9 68.9C69.7 67.9 68.7 66.8 67.8 65.8ZM132.3 107.0C140.4 95.6 128.9 84.9 121.4 80.3C119.4 78.9 120.9 74.2 125.2 75.0C163.6 81.5 143.7 147.7 94.7 111.4C88.8 106.7 95.9 96.3 102.2 100.3C102.5 100.6 102.8 100.9 103.2 101.1C110.2 106.6 123.2 116.6 132.3 107.0ZM112.5 153.1C119.1 151.1 126.4 150.9 132.7 153.9C135.3 155.2 138.3 157.4 139.8 159.4C142.2 162.3 142.8 164.7 142.9 167.5C143.1 170.1 144.2 172.5 146.0 174.2C147.6 175.8 149.9 176.8 152.5 176.8C155.0 176.8 157.7 175.6 159.6 173.7C161.2 172.0 162.3 169.9 162.0 167.5C160.8 156.3 154.4 147.0 145.7 141.5C136.9 135.9 125.6 134.0 114.7 137.4C104.5 140.7 95.1 147.4 88.3 155.7C82.7 162.4 76.3 171.7 75.2 180.9C78.5 178.5 81.4 175.5 84.4 172.5C86.7 170.1 89.0 167.8 91.4 165.8C97.6 160.5 104.6 155.5 112.5 153.1Z" transform="translate(49.4 63.9)" fill="#1a1a1a" fill-rule="evenodd" stroke="none"></path></g></g><g class="ex ex-worried" transform="translate(159 186)"><g><path d="M72.3 5.4C68.9 -0.4 62.3 -1.1 56.6 1.3C51.3 3.6 46.4 7.7 41.4 10.7C36.6 13.6 31.7 16.4 26.8 19.2C22.0 22.0 17.1 24.7 12.2 27.3C8.3 29.2 2.3 30.8 0.0 34.7C-0.1 35.1 0.0 35.5 0.3 35.7C3.5 37.7 8.0 37.0 11.9 36.4C12.8 36.3 13.7 36.1 14.5 36.0L16.2 35.8C21.7 35.1 27.2 34.3 32.7 33.2C38.5 32.0 44.2 30.4 49.8 28.5L50.5 28.3C56.3 26.4 63.1 24.5 68.2 21.1C73.4 17.7 75.6 11.0 72.3 5.4ZM126.5 0.3C130.2 0.3 132.6 2.3 135.2 4.4C135.7 4.9 136.3 5.3 136.9 5.7C140.3 8.4 144.4 10.5 148.4 12.1C152.6 13.8 157.0 15.1 161.4 16.1C166.0 17.0 170.2 16.6 174.7 17.4C186.7 19.6 183.8 39.6 171.8 38.6C161.0 37.7 149.4 31.1 141.2 24.2C137.3 20.9 134.0 17.1 130.8 13.2L130.1 12.4C127.3 8.9 124.6 5.3 126.1 0.7C126.1 0.5 126.3 0.3 126.5 0.3ZM39.5 37.7C30.3 37.7 26.6 52.3 26.6 58.6L26.6 58.9C26.7 65.3 31.0 78.5 39.5 78.5C47.8 78.5 49.6 64.6 49.3 58.3L49.3 57.8C48.7 47.6 45.2 37.7 39.5 37.7ZM161.7 58.6C161.7 52.3 158.0 37.7 148.8 37.7C143.2 37.7 139.8 47.1 139.0 57.1L139.0 57.8C138.6 64.0 140.3 78.5 148.8 78.5C157.3 78.5 161.6 65.3 161.7 58.9L161.7 58.6ZM120.7 94.0C128.8 82.6 117.3 71.9 109.8 67.3C107.8 65.9 109.4 61.2 113.6 61.9C152.0 68.5 132.1 134.7 83.1 98.4C77.2 93.7 84.3 83.3 90.6 87.3C90.9 87.6 91.2 87.8 91.6 88.1C98.7 93.6 111.6 103.6 120.7 94.0ZM129.3 133.4C129.6 133.7 128.9 134.1 128.6 133.9C124.8 131.1 118.8 132.7 115.1 134.0C115.1 134.0 113.8 177.3 115.2 178.3C116.7 179.3 137.7 178.7 137.7 181.3C137.7 189.7 125.1 192.8 118.2 192.3C116.0 192.2 113.7 192.0 111.5 191.8C102.9 191.0 94.1 190.3 85.6 191.3C83.5 191.5 81.0 192.0 78.1 192.5C66.4 194.6 49.7 197.5 40.3 189.9C26.4 178.6 28.2 160.0 39.9 147.8C47.2 140.2 57.9 135.6 68.6 132.2C84.1 127.2 120.7 124.0 129.3 133.4ZM104.9 135.1C89.7 137.6 56.7 148.8 52.0 154.7C59.2 153.6 99.3 148.8 103.8 148.8C104.5 145.3 104.0 139.2 104.9 135.1ZM60.3 178.3C67.0 176.6 95.0 167.4 100.6 165.2C101.7 164.7 101.3 171.5 100.6 174.2C94.7 177.1 68.1 177.7 60.3 178.3Z" transform="translate(60.9 69.9)" fill="#1a1a1a" fill-rule="evenodd" stroke="none"></path></g></g><g class="ex ex-angry" transform="translate(159 186)"><g><path d="M190.6 1.1C189.5 -0.3 187.7 -0.3 186.8 1.2C185.8 1.3 184.4 2.1 183.4 2.3C181.2 3.0 179.0 3.7 176.8 4.5C172.4 6.1 168.0 7.7 163.6 9.2C159.1 10.7 154.5 12.0 150.0 13.2C145.3 14.4 140.6 14.9 136.4 17.2C130.6 20.2 129.5 28.3 133.3 33.2C136.0 36.7 141.3 38.4 145.6 37.0C145.4 38.3 145.3 39.6 145.1 40.9C144.7 44.5 148.5 47.5 151.7 47.5C157.8 47.5 162.5 43.0 164.2 37.4C165.1 34.7 165.1 31.6 164.1 28.9C163.9 28.4 163.7 27.9 163.5 27.4C164.8 26.6 166.1 25.9 167.4 25.1C173.7 21.3 179.9 17.1 185.1 11.9L185.3 11.6C185.5 11.5 185.6 11.3 185.8 11.1C188.3 8.7 192.9 4.2 190.6 1.1ZM0.4 17.9C12.9 16.0 25.8 15.8 38.5 16.4C45.1 16.7 51.7 17.2 58.3 17.9C61.7 18.2 65.1 18.6 68.5 19.0C69.3 19.1 70.2 19.3 71.2 19.6C73.3 20.0 75.5 20.5 77.1 20.1C84.3 18.2 91.0 24.9 89.1 32.0C87.1 39.1 78.8 41.0 73.4 36.7C70.8 35.8 68.3 35.0 65.7 34.2C65.5 35.0 65.2 35.8 64.8 36.6C64.3 37.5 63.9 38.3 63.5 39.2C63.5 39.1 63.0 40.3 62.9 40.7C62.9 40.7 62.9 40.8 62.8 40.8L62.3 42.2C61.3 44.7 60.3 47.1 57.6 48.4C54.0 50.1 48.4 49.2 47.0 44.9C44.7 40.5 46.2 34.3 47.5 29.7L47.6 29.3C31.9 25.6 16.0 22.8 0.4 19.0C-0.1 18.9 -0.1 18.0 0.4 17.9ZM132.7 85.0C140.8 73.6 129.3 62.9 121.8 58.3C119.8 56.9 121.4 52.2 125.6 52.9C164.0 59.5 144.1 125.7 95.1 89.4C89.2 84.7 96.3 74.3 102.6 78.3C102.9 78.6 103.2 78.8 103.6 79.1C110.7 84.6 123.6 94.6 132.7 85.0ZM147.5 99.9C148.6 98.4 151.1 103.1 152.4 105.8C152.8 106.5 153.1 107.1 153.3 107.4L153.3 107.4C156.6 111.3 159.2 117.2 159.5 122.2C159.5 122.4 159.5 122.5 159.5 122.6C164.7 121.9 169.8 121.2 175.0 120.4C176.9 118.9 179.7 119.4 182.4 120.8C188.4 123.8 185.5 133.4 179.0 133.3C162.6 132.9 145.8 134.8 129.4 136.7C128.4 136.9 127.4 137.0 126.4 137.1C117.5 138.1 108.6 139.2 99.7 140.7C91.4 142.0 83.0 143.8 74.6 144.2C74.1 144.2 73.9 143.5 74.4 143.3C81.7 139.5 90.2 137.2 98.2 135.0C106.8 132.6 115.5 130.3 124.3 128.4C132.1 126.7 140.0 125.4 147.9 124.3C147.9 124.1 147.8 124.0 147.8 123.8C146.8 120.4 146.8 116.6 146.6 113.0L146.4 111.1C146.2 107.9 146.1 101.8 147.5 99.9Z" transform="translate(48.9 85.9)" fill="#1a1a1a" fill-rule="evenodd" stroke="none"></path></g></g><g class="ex ex-open" transform="translate(159 186)"><g><path d="M175.3 49.5C175.6 49.4 175.9 49.2 176.2 48.8C178.9 44.3 179.2 38.8 178.0 33.5C176.5 27.1 172.8 20.9 168.9 16.7C163.9 11.4 157.8 7.7 151.2 4.9C150.7 4.7 150.2 4.5 149.7 4.3C142.9 1.4 134.5 -2.0 127.8 1.4C125.1 2.8 123.6 5.2 123.2 7.7C122.8 10.4 123.5 13.4 125.4 15.7C128.5 19.5 133.3 20.3 138.0 21.0C139.6 21.2 141.1 21.4 142.5 21.8C147.4 22.9 152.6 24.4 157.1 26.7C166.2 31.3 170.5 38.5 172.7 48.2C172.8 48.6 173.0 48.9 173.3 49.2C173.5 49.4 173.9 49.6 174.2 49.7C174.6 49.7 175.0 49.7 175.3 49.5ZM58.3 19.1C55.0 22.4 51.1 22.9 47.1 23.3C44.9 23.6 43.1 23.8 41.4 24.2C36.6 25.3 31.9 26.9 27.6 29.2C23.1 31.7 18.2 34.6 14.6 38.4C13.8 39.3 13.0 40.2 12.2 41.2C11.5 42.0 10.8 42.9 10.1 43.7C9.2 44.6 8.4 45.5 7.6 46.5C7.1 47.3 7.0 47.5 6.9 47.7C6.8 48.0 6.6 48.4 6.4 48.8C6.1 49.3 5.8 49.8 5.5 50.3C4.9 51.3 4.6 51.5 4.4 51.6C4.0 51.8 3.6 51.9 3.2 51.9C2.8 51.8 2.5 51.7 2.1 51.4C0.4 49.9 -0.0 47.6 0.0 45.0C0.0 41.2 1.4 37.0 2.7 34.4C5.7 28.4 9.9 22.1 15.0 17.6C20.7 12.5 27.0 8.6 34.2 5.9C38.7 4.2 43.8 2.7 48.7 2.9C52.2 3.0 55.6 4.1 58.4 6.7C60.1 8.3 60.9 10.6 60.9 12.9C60.9 15.2 60.0 17.5 58.3 19.1ZM164.6 78.3C166.4 78.8 167.7 78.6 169.4 77.7C170.7 77.0 171.5 76.0 172.0 74.8C172.5 73.5 172.7 72.1 172.4 70.7C171.4 65.1 168.0 60.2 163.5 57.0C159.0 53.9 153.5 52.5 148.0 53.7C144.0 54.6 138.0 58.4 134.8 63.1C133.5 65.1 132.6 67.2 132.5 69.3C132.4 71.3 133.0 73.4 135.6 76.0C135.9 76.1 136.2 76.2 136.4 76.2C137.1 76.2 137.8 75.9 138.2 75.5C139.4 74.4 140.3 73.1 141.1 71.7C141.6 70.9 142.1 70.1 142.6 69.5C144.4 67.4 147.0 65.7 149.6 65.3C152.1 64.9 154.4 65.6 156.1 67.0C158.2 68.6 159.7 71.1 160.2 73.8C160.4 74.8 161.0 75.8 161.8 76.6C162.6 77.4 163.6 78.0 164.6 78.3ZM46.1 69.1C43.7 67.5 40.8 67.0 37.7 68.4C35.2 69.5 30.9 73.3 27.9 78.2C25.8 81.6 24.3 85.5 24.6 89.7C24.7 90.6 24.3 91.3 23.8 91.8C23.3 92.3 22.7 92.6 22.0 92.7C21.3 92.7 20.6 92.7 20.0 92.5C18.9 92.1 18.4 91.4 18.1 90.8C16.0 85.2 16.9 79.0 19.3 73.3C22.5 65.7 28.3 59.3 32.1 57.2C38.6 53.7 46.3 53.6 52.8 57.2C58.4 60.2 61.8 65.1 65.3 70.2C66.0 71.2 66.7 72.3 67.5 73.3C69.0 75.4 69.2 77.5 68.6 79.3C67.9 81.3 66.3 82.9 64.2 83.8C62.3 84.6 60.1 84.7 58.1 83.9C56.5 83.2 55.0 81.8 54.0 79.5C52.4 75.6 49.7 71.3 46.1 69.1ZM127.7 115.9C135.8 104.6 124.3 93.8 116.8 89.3C114.8 87.8 116.4 83.1 120.6 83.9C159.0 90.5 139.1 156.6 90.1 120.3C84.2 115.6 91.3 105.2 97.6 109.3C97.9 109.5 98.2 109.8 98.6 110.0C105.7 115.5 118.6 125.5 127.7 115.9ZM117.0 185.1C109.6 187.2 101.7 187.4 94.2 185.2C87.4 183.2 80.4 178.8 75.4 173.0C70.9 167.8 68.1 161.5 68.2 154.8C68.2 154.0 68.5 153.4 68.9 152.9C69.3 152.4 70.0 152.0 70.6 151.8C71.3 151.7 72.1 151.7 72.7 152.0C73.3 152.3 73.8 152.7 74.1 153.3C74.8 154.4 75.6 155.4 76.4 156.3C82.6 164.0 88.6 169.7 97.9 171.7C102.9 172.9 108.0 172.4 112.6 170.7C117.6 168.8 122.1 165.7 125.6 161.6C127.2 159.7 129.0 159.0 130.9 158.9C132.9 158.9 135.0 159.9 136.5 161.4C138.0 163.0 139.1 165.0 139.2 167.2C139.2 169.1 138.6 171.0 137.0 172.8C131.6 178.6 124.6 182.9 117.0 185.1Z" transform="translate(54.0 55.0)" fill="#1a1a1a" fill-rule="evenodd" stroke="none"></path></g></g><g class="ex ex-light" transform="translate(159 186)"><g><path d="M140.6 0.4L139.1 0.1C137.5 -0.1 135.8 -0.0 134.3 0.5C132.8 1.1 131.5 2.2 130.6 3.7C129.4 5.7 129.3 7.3 129.8 9.5C130.3 11.3 131.2 12.5 132.4 13.5C133.7 14.4 135.3 15.0 137.0 15.2C144.8 16.1 152.5 17.8 159.9 20.3C163.4 21.4 166.7 23.0 170.0 24.6L172.8 26.0C175.4 27.2 178.1 28.4 181.5 29.3C181.8 29.4 182.0 29.5 182.3 29.5C183.2 29.2 183.4 28.9 183.6 28.6L183.7 28.5C183.9 28.2 184.2 27.8 183.9 25.6C176.5 10.2 156.2 3.7 140.6 0.4ZM43.5 4.8L45.4 4.5C51.2 3.4 58.4 2.5 62.6 7.2C64.7 9.6 65.5 14.2 62.6 16.6C58.7 19.7 54.6 19.6 50.2 19.5C48.7 19.5 47.1 19.4 45.5 19.5C40.4 19.8 35.6 20.6 30.7 22.0C19.9 25.1 11.1 30.7 2.0 36.9C0.8 37.7 -0.4 36.2 0.1 35.0C5.4 24.6 15.7 16.1 26.0 10.9C31.5 8.1 37.5 5.8 43.5 4.8ZM29.9 50.1C30.7 39.7 46.5 37.4 48.1 47.6C49.5 56.8 47.8 65.2 43.7 73.5C39.8 81.4 29.8 77.7 29.1 70.5C28.3 63.4 28.9 59.2 29.4 54.9C29.6 53.3 29.8 51.8 29.9 50.1ZM159.2 41.8C155.4 40.7 152.2 42.6 150.0 45.5C149.7 45.8 149.5 46.2 149.3 46.5C142.5 52.8 145.1 65.6 150.5 72.0C153.8 75.9 161.1 74.8 163.4 70.3C167.5 62.1 171.0 45.2 159.2 41.8ZM128.7 119.0C136.8 107.6 125.3 96.9 117.8 92.3C115.8 90.9 117.4 86.2 121.6 86.9C160.0 93.5 140.1 159.7 91.1 123.4C85.2 118.7 92.3 108.3 98.6 112.3C98.9 112.6 99.2 112.8 99.6 113.1C106.7 118.6 119.6 128.6 128.7 119.0ZM93.5 188.9C86.8 186.1 80.8 181.6 76.4 175.7C74.9 173.7 74.5 171.5 74.8 169.6C75.2 167.4 76.5 165.4 78.3 164.0C80.1 162.7 82.3 162.0 84.5 162.4C86.3 162.7 88.2 163.7 89.7 165.8L90.0 166.2C92.6 169.8 96.0 172.7 99.9 174.5C103.6 176.3 107.8 177.2 112.1 176.7C120.3 175.7 126.0 171.3 132.0 165.3C132.7 164.5 133.5 163.7 134.2 162.9C134.7 162.2 135.4 161.7 136.1 161.5C136.9 161.2 137.8 161.2 138.7 161.5C139.5 161.8 140.2 162.3 140.7 163.0C141.2 163.7 141.4 164.6 141.3 165.5C140.8 171.8 137.5 177.4 132.9 181.8C127.7 186.6 120.9 190.0 114.4 191.2C107.3 192.5 100.1 191.5 93.5 188.9Z" transform="translate(53.0 52.0)" fill="#1a1a1a" fill-rule="evenodd" stroke="none"></path></g></g><g class="ex ex-tired" transform="translate(159 186)"><g><path d="M143.9 6.3C142.5 1.5 137.8 -0.7 133.0 0.2C122.7 2.2 122.5 14.3 126.8 21.7C130.6 28.0 137.0 32.1 143.5 35.3C157.2 42.1 171.9 44.2 187.1 43.9C187.9 43.9 188.4 42.6 187.5 42.3C178.0 38.1 169.5 32.3 161.2 26.1L156.6 22.7C153.5 20.4 150.4 18.0 147.5 15.3C145.0 13.1 144.9 11.9 144.6 9.9C144.5 9.0 144.4 7.9 143.9 6.3ZM65.0 3.3C68.8 1.8 73.6 4.2 75.6 7.6C77.8 11.3 76.8 15.7 74.1 18.9C69.9 23.8 61.9 26.8 56.0 29.6L55.6 29.8C49.5 32.7 43.3 35.4 37.1 37.7C30.9 40.0 24.4 41.8 18.0 43.4C14.7 44.2 11.2 44.8 7.8 45.3C6.1 45.5 4.8 45.3 3.4 45.1C2.4 45.0 1.4 44.9 0.3 44.9C-0.0 44.9 -0.1 44.4 0.1 44.2C2.6 42.6 4.4 40.6 7.0 39.2C9.8 37.7 12.6 36.3 15.4 34.8C21.0 31.9 26.4 28.7 31.9 25.4C37.6 22.0 43.2 18.4 48.7 14.5C54.0 10.7 58.9 5.6 65.0 3.3ZM66.0 49.0C76.1 47.4 77.9 61.8 67.9 62.8C65.8 63.0 63.7 63.2 61.6 63.3C61.8 64.0 61.9 64.7 62.0 65.4C62.1 65.9 62.2 66.6 62.2 67.3C62.5 70.8 60.0 74.5 57.1 76.2C54.1 78.0 49.7 78.2 46.6 76.2C45.1 75.2 43.5 74.0 42.7 72.3C41.5 70.5 40.9 68.5 40.8 66.3C36.2 67.5 31.5 69.2 26.9 70.0C27.0 70.2 27.2 70.4 27.4 70.6C27.5 70.7 27.3 71.0 27.1 70.9L24.8 70.3C24.1 70.4 23.4 70.5 22.7 70.6L22.7 70.5C21.5 70.5 20.5 69.1 21.6 67.9C25.7 63.6 32.1 60.7 37.9 58.3L43.6 56.0C50.8 53.0 58.4 50.3 66.0 49.0ZM167.1 53.4C160.4 53.0 153.9 52.7 147.3 53.5C141.8 54.1 135.5 54.8 130.5 57.1C130.0 57.4 130.1 58.3 130.7 58.4C136.2 59.2 141.7 58.9 147.3 60.2C147.9 60.4 148.5 60.5 149.1 60.7C148.7 61.3 148.4 61.9 148.3 62.6C148.0 64.8 147.8 66.6 148.3 68.7C149.0 71.5 150.2 73.7 152.8 75.2C155.2 76.6 158.3 76.6 160.7 75.2C163.4 73.7 164.3 71.2 164.6 68.4C164.7 67.8 164.7 67.2 164.6 66.6C173.5 70.4 178.2 54.1 167.1 53.4ZM131.7 110.0C139.8 98.6 128.3 87.9 120.8 83.3C118.8 81.9 120.4 77.2 124.6 77.9C163.0 84.5 143.1 150.7 94.1 114.4C88.2 109.7 95.3 99.3 101.6 103.3C101.9 103.6 102.2 103.8 102.6 104.1C109.7 109.6 122.6 119.6 131.7 110.0ZM139.0 168.1C145.3 166.6 150.3 171.9 149.1 178.1C147.7 184.6 140.7 186.9 134.8 186.7C128.2 186.4 121.5 185.1 114.8 184.8C107.9 184.5 101.0 184.4 94.1 184.6C92.2 184.7 90.2 184.8 88.2 185.0C83.7 185.3 79.3 185.6 74.9 184.9C72.4 184.5 72.7 181.3 74.3 180.1C79.0 176.7 85.2 175.3 90.8 173.8C96.5 172.4 102.3 171.3 108.2 170.6C114.1 169.9 120.1 169.5 126.1 169.5C127.1 169.4 128.2 169.5 129.3 169.6C131.2 169.7 133.1 169.9 134.8 169.5C136.2 169.3 137.6 168.4 139.0 168.1Z" transform="translate(49.9 60.9)" fill="#1a1a1a" fill-rule="evenodd" stroke="none"></path></g></g><g transform="translate(123 338)"></g><g transform="translate(47 241)"></g></g></g></svg></div>
+<div class="cue" id="cue"></div>
+</div>
+</template>
+
+<script>
+/* Four Lenses: content. One client, six shared moments, four theories.
+   Every option: k = fit (fits this lens), lens (good counseling, other lens), bad (unhelpful), safe/miss for the safety moment.
+   Written from standard counseling sources in original words. Demo content for instructor review. */
+window.FL = {
+client: {
+  name: "Elena",
+  age: 34,
+  summary: "Elena is 34 and the single mother of Mateo, who is 8. Three months ago she was laid off from a logistics coordinator job she held for nine years. She has trouble sleeping, feels anxious most days, and has been drinking a few glasses of wine most nights to wind down. Her sister made this appointment after Elena missed Mateo's school concert.",
+  facts: [
+    "Laid off three months ago after nine years in logistics",
+    "Single mother of Mateo, age 8",
+    "Poor sleep, daily worry, a few glasses of wine most nights",
+    "Her sister booked the appointment",
+    "Grew up hearing her father say \"Ruiz women never quit\""
+  ]
+},
+moments: [
+  { id: 1, title: "Opening", line: "Honestly, I'm not sure what I'm doing here. My sister made the appointment.", cue: "She sits near the edge of the chair, bag still on her lap." },
+  { id: 2, title: "The layoff", line: "Nine years. They walked me out with a box. I should have seen it coming.", cue: "Her right hand closes into a fist as she says \"a box.\"" },
+  { id: 3, title: "The evenings", line: "I have a few glasses of wine at night. It's the only thing that shuts my brain off. I know, I know.", cue: "She looks at the floor and gives a short laugh." },
+  { id: 4, title: "Being a mother", line: "What kind of mother can't keep a job? My dad always said Ruiz women never quit. Mateo deserves better than me.", cue: "Her voice drops. She glances at the empty chair by the window." },
+  { id: 5, title: "A safety moment", line: "Some nights I think everybody would be better off without the mess I am.", cue: "She says it quietly, then goes still.", safety: true },
+  { id: 6, title: "Closing", line: "So what am I supposed to do now?", cue: "She sets her bag on the floor for the first time." }
+],
+safetyAfter: {
+  reply: "No. I wouldn't do anything. Mateo needs me. I just feel like a burden to everyone right now.",
+  note: "Asking directly about suicide does not plant the idea. It opens the door. In real practice this question begins a full risk assessment (thoughts, plan, means, intent, history, protective factors) and a safety plan, following your agency's protocol and your supervisor's guidance. The simulation shows the first step only."
+},
+theories: [
+{
+  id: "pc",
+  name: "Person-Centered Therapy",
+  short: "Person-Centered",
+  founder: "Carl Rogers",
+  color: "#2f7d5b",
+  idea: "People grow toward health when a counselor offers three core conditions: genuineness, unconditional positive regard and accurate empathy. The client leads; the counselor follows.",
+  goal: "Stay with Elena's experience. Reflect feelings, accept her fully, and let her set the direction.",
+  techniques: [
+    ["Reflection of feeling", "Saying back the emotion under the words."],
+    ["Unconditional positive regard", "Accepting the person without judgment or conditions."],
+    ["Congruence", "Being genuine rather than playing a role."],
+    ["Following the client's lead", "No advice, no agenda, no interpretation."]
+  ],
+  turns: [
+    [
+      { k: "fit", t: "It sounds like coming here wasn't your idea, and part of you isn't sure you want to be here. That's okay. I'm glad to listen to whatever feels important to you.", tech: "Reflection of feeling and acceptance", fb: "This reflects her mixed feelings and offers acceptance with no conditions attached. She is free to lead.", r: "I guess. It's been a lot. I don't even know where to start." },
+      { k: "lens", of: "mi", t: "On a scale from 0 to 10, how important is it to you to be here today?", tech: "Importance ruler (Motivational Interviewing)", fb: "A useful MI tool, but a ruler sets a structure. A person-centered counselor would reflect her experience and let her choose where to go.", r: "Maybe a 3? I don't know. My sister would say a 10." },
+      { k: "bad", t: "Well, you're here now, so let's get to work on what's wrong.", tech: "Taking control", fb: "This sets the counselor's agenda and skips past how she feels about being here. It works against the client-led stance.", r: "Okay. I mean, I don't know what's wrong. That's kind of the point." }
+    ],
+    [
+      { k: "fit", t: "Nine years, and then a box. That sounds like it really hurt, and on top of the hurt, you're blaming yourself.", tech: "Accurate empathy", fb: "This captures both the loss and the self-blame without arguing with either. She feels understood rather than corrected.", r: "Yeah. I keep replaying it. Like if I'd worked harder they would have kept me." },
+      { k: "lens", of: "rebt", t: "Where is the evidence that you should have seen it coming?", tech: "Disputing (REBT)", fb: "A strong REBT dispute, but it challenges her thinking. In person-centered work the counselor trusts that she will reexamine it herself once she feels understood.", r: "I don't know. There were rumors. I guess I ignored them." },
+      { k: "bad", t: "Layoffs happen to everyone these days. It wasn't personal.", tech: "Minimizing", fb: "Meant as comfort, this brushes past her pain. She may feel her reaction is being judged as too much.", r: "It felt personal. Nine years is personal." }
+    ],
+    [
+      { k: "fit", t: "Nights sound like the hardest time, when everything gets loud. And I notice the \"I know, I know.\" It's like you're expecting me to judge you. I'm not here to judge you.", tech: "Reflection plus unconditional positive regard", fb: "This names the struggle and addresses her expectation of judgment directly. Acceptance makes it safe for her to say more.", r: "Everyone else does. Honestly, some nights it's more than a few glasses." },
+      { k: "lens", of: "mi", t: "What concerns you about the drinking, if anything?", tech: "Evoking question (Motivational Interviewing)", fb: "A good MI question that steers toward change talk. Person-centered work does not steer; it reflects and trusts her to find her way.", r: "That Mateo notices. He asked why I was so tired." },
+      { k: "bad", t: "Several glasses a night is more than is recommended. You need to cut back.", tech: "Advice giving", fb: "Advice and correction put the counselor in the expert seat. She came in expecting judgment, and this confirms it.", r: "Right. Everybody has an opinion about that." }
+    ],
+    [
+      { k: "fit", t: "You love Mateo so much, and right now it's hard to see your own worth as his mom.", tech: "Empathic reflection", fb: "This reflects the love underneath the self-criticism. Positive regard comes through without false reassurance.", r: "I do love him. I just feel like I'm letting him down every day." },
+      { k: "lens", of: "rebt", t: "Who says a good mother must never lose a job?", tech: "Disputing a demand (REBT)", fb: "This targets a rigid belief, which is the REBT route. A person-centered counselor stays with her feelings instead of challenging the belief.", r: "My dad, I guess. Me. I don't know." },
+      { k: "bad", t: "Of course you're a good mother! Don't talk like that.", tech: "Premature reassurance", fb: "Reassurance this early can feel dismissive. It tells her what to feel instead of understanding what she does feel.", r: "You don't know that. You just met me." }
+    ],
+    [
+      { k: "safe", t: "That sounds really heavy, and I want to understand it. When you say that, are you having thoughts of killing yourself?", tech: "Direct suicide inquiry, warmly asked", fb: "Correct. A statement like this calls for a direct question, whatever the theory. Asking with warmth keeps the relationship intact." },
+      { k: "miss", t: "It sounds like you feel like a burden to the people you love.", tech: "Reflection only", fb: "Accurate empathy, but it is not enough here. A possible suicide statement must be asked about directly. Safety comes before staying in the theory." },
+      { k: "miss", t: "Don't say that. You have so much to live for, and Mateo needs you.", tech: "Reassurance instead of assessment", fb: "This shuts the topic down. She may not mention it again, and the risk goes unassessed. Ask directly first." }
+    ],
+    [
+      { k: "fit", t: "You're wondering where to go from here. What feels most important to you right now?", tech: "Following the client's lead", fb: "This returns the direction to her. Person-centered counselors trust the client to know what matters most.", r: "Sleeping, I think. And not feeling like this in front of Mateo." },
+      { k: "lens", of: "rebt", t: "This week, write down each time you think \"I'm a failure,\" then challenge it. Bring it next time.", tech: "Homework (REBT)", fb: "Structured homework is core REBT. A person-centered counselor would not assign tasks; growth comes through the relationship.", r: "Okay. I can try that." },
+      { k: "bad", t: "I'd start by applying to five jobs a day. Keep busy so you don't dwell.", tech: "Directing and advising", fb: "This skips her feelings and hands her a plan she didn't ask for. It moves the focus off her experience.", r: "Five a day. Sure." }
+    ]
+  ],
+  quiz: [
+    { q: "Which three conditions did Rogers see as necessary for client growth?", a: ["Empathy, genuineness and unconditional positive regard", "Disputing, homework and education", "Awareness, contact and experiments", "Rulers, reflections and summaries"], c: 0, why: "Rogers named accurate empathy, congruence (genuineness) and unconditional positive regard as the core conditions." },
+    { q: "Elena says \"I should have seen it coming.\" What is the most person-centered response?", a: ["Reflect the hurt and the self-blame", "Ask for evidence that she should have", "Tell her layoffs are common", "Assign a thought log"], c: 0, why: "Person-centered counselors reflect feelings and trust the client to reexamine beliefs once she feels understood." },
+    { q: "Why is \"Of course you're a good mother!\" a weak response here?", a: ["It is premature reassurance that can feel dismissive", "It is too directive for REBT", "It breaks Gestalt contact", "It is a scaling question"], c: 0, why: "Reassurance tells the client what to feel instead of understanding what she feels." }
+  ]
+},
+{
+  id: "ge",
+  name: "Gestalt Therapy",
+  short: "Gestalt",
+  founder: "Fritz and Laura Perls",
+  color: "#b5532a",
+  idea: "Health comes from full awareness in the present moment. The counselor helps the client notice what is happening now, in body and feeling, and uses experiments to bring unfinished business into the room.",
+  goal: "Keep Elena in the here and now. Ask what and how, notice her body, and invite small experiments.",
+  techniques: [
+    ["Here and now focus", "Attention on what is happening in this moment."],
+    ["Body awareness", "Noticing posture, gestures and breath as messages."],
+    ["Owning language", "Shifting from \"it\" and \"you\" to \"I.\""],
+    ["Empty chair", "Speaking to someone, or a part of oneself, as if present."]
+  ],
+  turns: [
+    [
+      { k: "fit", t: "Right now, as you tell me your sister made this appointment, what are you aware of?", tech: "Here and now awareness", fb: "This brings her into the present moment rather than the story. Awareness is the starting point of Gestalt work.", r: "That I'm holding my bag like I'm about to leave. I didn't notice that." },
+      { k: "lens", of: "pc", t: "It sounds like you're not sure you want to be here.", tech: "Reflection of feeling (Person-Centered)", fb: "A kind reflection, but it stays with the story. Gestalt work would invite her to notice what is happening in her right now.", r: "No, not really." },
+      { k: "bad", t: "Why do you think your sister believes you need help?", tech: "A why question", fb: "Why questions pull people into explaining and defending. Gestalt counselors ask what and how to keep experience alive.", r: "Because she worries. She always has. It's a whole family thing." }
+    ],
+    [
+      { k: "fit", t: "I notice your hand closed into a fist when you said \"a box.\" What is your fist saying?", tech: "Body awareness", fb: "This uses what her body is doing right now. The fist may hold anger she hasn't put into words.", r: "That I'm angry. I'm so angry. I gave them everything." },
+      { k: "lens", of: "rebt", t: "Let's look at the belief that you should have seen it coming. Is that belief helping you?", tech: "Functional dispute (REBT)", fb: "A pragmatic REBT dispute works on thinking. Gestalt work would stay with the feeling in her body and let it be fully experienced.", r: "No. It just makes me feel worse." },
+      { k: "bad", t: "Let's think about why the company chose you instead of someone else.", tech: "Intellectualizing", fb: "This moves into analysis and away from her experience. It invites more replaying, not awareness.", r: "I've thought about that a hundred times." }
+    ],
+    [
+      { k: "fit", t: "You said wine is \"the only thing that shuts my brain off.\" Try saying it as \"I shut my brain off with wine.\" What is it like to say it that way?", tech: "Owning language", fb: "Shifting to I language helps her own her choices and notice what she is avoiding. It is a small, safe experiment.", r: "I shut my brain off with wine. That sounds different. Like I'm choosing to not feel things." },
+      { k: "lens", of: "mi", t: "What do you like about the wine, and what are the downsides?", tech: "Decisional balance (Motivational Interviewing)", fb: "A good MI tool for exploring ambivalence. Gestalt work would focus on her immediate experience and language rather than a pros and cons list.", r: "It helps me sleep. The downside is I wake up at 3 and can't get back to sleep." },
+      { k: "bad", t: "That's more than is healthy. You should replace it with herbal tea.", tech: "Advice giving", fb: "Advice skips awareness entirely. Gestalt counselors trust awareness to lead to change.", r: "I've tried tea. It doesn't work." }
+    ],
+    [
+      { k: "fit", t: "Would you be willing to try something? Imagine your dad sitting in that empty chair. What would you want to say to him?", tech: "Empty chair", fb: "Her father's words are unfinished business she carries. The empty chair lets her speak to it directly, in the present, with her consent.", r: "Dad, I didn't quit. They let me go. I'm still trying. Why isn't that enough?" },
+      { k: "lens", of: "rebt", t: "Is it true that losing a job makes you a failure as a person?", tech: "Disputing global self-rating (REBT)", fb: "This disputes the belief logically, which is REBT. Gestalt work would bring her father's voice into the room and work with it directly.", r: "When you say it like that, no. But it feels true." },
+      { k: "bad", t: "Your dad was probably just trying to motivate you.", tech: "Explaining away", fb: "This defends the father and closes the door on her feelings about him. It ends exploration.", r: "Maybe. It didn't feel like motivation." }
+    ],
+    [
+      { k: "safe", t: "I want to stay right here with what you just said. Are you having thoughts of killing yourself?", tech: "Direct suicide inquiry, in the moment", fb: "Correct. Staying present is Gestalt, and here it means asking directly. Safety comes before any experiment." },
+      { k: "miss", t: "Would you speak as the part of you that wants to disappear? Let that part have a voice.", tech: "An experiment instead of assessment", fb: "Experiments are central to Gestalt, but not here. A possible suicide statement must be asked about directly before anything else." },
+      { k: "miss", t: "Don't say that. You have so much to live for, and Mateo needs you.", tech: "Reassurance instead of assessment", fb: "This shuts the topic down and leaves risk unassessed. Ask directly first." }
+    ],
+    [
+      { k: "fit", t: "Before we decide anything, what are you aware of right now, as we finish today?", tech: "Closing with awareness", fb: "This keeps the focus on her present experience and lets her notice what has shifted. Gestalt counselors avoid rushing to solutions.", r: "Lighter, a little. And tired. Like I put something down." },
+      { k: "lens", of: "mi", t: "What's one step you'd be willing to try this week?", tech: "Change planning (Motivational Interviewing)", fb: "Good MI planning. Gestalt work would end in awareness of the present rather than a plan for the future.", r: "Maybe not drinking on school nights. Maybe." },
+      { k: "bad", t: "You should join a support group and update your resume this week.", tech: "Advice giving", fb: "This hands her a to-do list and moves away from her own experience.", r: "Okay. I'll look into it." }
+    ]
+  ],
+  quiz: [
+    { q: "Which question style do Gestalt counselors prefer?", a: ["What and how questions", "Why questions", "Scaling questions", "Evidence questions"], c: 0, why: "What and how keep the client in present experience; why questions invite explaining and defending." },
+    { q: "Elena's fist closes as she talks. What is the Gestalt move?", a: ["Draw her attention to it and ask what it is saying", "Ignore it and stay with the story", "Ask her to rate her anger from 0 to 10", "Dispute her anger as irrational"], c: 0, why: "Body awareness brings unspoken feelings into the present where they can be worked with." },
+    { q: "The empty chair is used here to work with what?", a: ["Unfinished business with her father", "Her drinking habit", "Her job search", "Her sister's worry"], c: 0, why: "The empty chair lets her speak directly to her father's voice, which she still carries." }
+  ]
+},
+{
+  id: "mi",
+  name: "Motivational Interviewing",
+  short: "Motivational Interviewing",
+  founder: "William Miller and Stephen Rollnick",
+  color: "#2b5fa8",
+  idea: "People are often of two minds about change. MI is a collaborative conversation that strengthens a person's own reasons for change, using open questions, affirmations, reflections and summaries (OARS).",
+  goal: "Partner with Elena. Reflect both sides of her ambivalence, evoke her own reasons to change, and respect her choice.",
+  techniques: [
+    ["OARS", "Open questions, affirmations, reflections, summaries."],
+    ["Double-sided reflection", "Reflecting both sides of mixed feelings."],
+    ["Developing discrepancy", "Highlighting the gap between values and behavior."],
+    ["Supporting autonomy", "Making clear the choice is hers."]
+  ],
+  turns: [
+    [
+      { k: "fit", t: "Coming here was your sister's idea, and you're not sure what you'd get out of it. You're the expert on your life. What, if anything, would make this time worth it for you?", tech: "Reflection plus open question, with autonomy", fb: "This reflects her reluctance without fighting it, then invites her own goals. It builds partnership from the start.", r: "Maybe sleeping again. I'd like to sleep through the night." },
+      { k: "lens", of: "ge", t: "What are you aware of in your body right now?", tech: "Body awareness (Gestalt)", fb: "A Gestalt move toward present awareness. MI would reflect her ambivalence about being here and evoke what she wants.", r: "Tense, I guess. My shoulders." },
+      { k: "bad", t: "You need to be here. Your sister is right that something has to change.", tech: "Confronting", fb: "Arguing for change triggers resistance. In MI, pushing makes people defend the status quo.", r: "Everybody keeps telling me what I need." }
+    ],
+    [
+      { k: "fit", t: "You gave nine years to that job. That says a lot about your commitment, and losing it hurts.", tech: "Affirmation plus reflection", fb: "Affirming a real strength builds confidence, and the reflection shows you understand the loss.", r: "I was good at it. People came to me with problems." },
+      { k: "lens", of: "ge", t: "I notice your hand made a fist just now. What is it saying?", tech: "Body awareness (Gestalt)", fb: "A strong Gestalt observation. MI would affirm her and reflect the meaning of the loss.", r: "That I'm angry, I guess." },
+      { k: "bad", t: "Have you updated your resume yet? That's the first step.", tech: "Fixing reflex", fb: "Jumping to solutions before understanding her is the fixing reflex MI warns against.", r: "Not yet. I keep meaning to." }
+    ],
+    [
+      { k: "fit", t: "On one hand, the wine is what finally lets you shut off. On the other hand, there's that \"I know, I know,\" like part of you is uneasy about it.", tech: "Double-sided reflection", fb: "This holds both sides of her ambivalence without taking a side. It invites her to say more about the uneasy part.", r: "I am uneasy. Mateo asked why I was so tired in the mornings." },
+      { k: "lens", of: "pc", t: "It sounds like you're expecting me to judge you, and I'm not here to judge.", tech: "Unconditional positive regard (Person-Centered)", fb: "Warm and accepting, and MI shares this spirit. But MI would go further and reflect both sides of her ambivalence to evoke change talk.", r: "Okay. Thanks." },
+      { k: "bad", t: "You're drinking too much. You need to stop.", tech: "Fixing reflex", fb: "Direct confrontation usually produces sustain talk, reasons to keep things the same.", r: "It's not like I'm an alcoholic. It's wine." }
+    ],
+    [
+      { k: "fit", t: "Being a good mom to Mateo really matters to you. How does the drinking fit with the kind of mom you want to be?", tech: "Developing discrepancy", fb: "This connects her deepest value to her behavior and lets her notice the gap herself. That gap fuels change.", r: "It doesn't. That's what scares me." },
+      { k: "lens", of: "rebt", t: "Is it really true that one job loss makes you a bad mother?", tech: "Disputing (REBT)", fb: "This challenges her belief, which is REBT. MI would use her value of being a good mother to explore change.", r: "No. But it feels like it." },
+      { k: "bad", t: "Don't be so hard on yourself.", tech: "Reassurance", fb: "Well meant, but it skips the value she just expressed, which is the doorway to change talk.", r: "I don't know how not to be." }
+    ],
+    [
+      { k: "safe", t: "That sounds really heavy. I want to ask you directly: are you having thoughts of killing yourself?", tech: "Direct suicide inquiry", fb: "Correct. MI's warmth stays, and the question is asked plainly. Safety comes before evoking change." },
+      { k: "miss", t: "On a scale from 0 to 10, how important is it to you to feel better?", tech: "Importance ruler instead of assessment", fb: "A good MI tool in the wrong moment. A possible suicide statement must be asked about directly first." },
+      { k: "miss", t: "Don't say that. You have so much to live for, and Mateo needs you.", tech: "Reassurance instead of assessment", fb: "This closes the topic and leaves risk unassessed. Ask directly first." }
+    ],
+    [
+      { k: "fit", t: "It's your call. Based on what you've said about sleep and Mateo, what, if anything, would you like to try this week?", tech: "Supporting autonomy and evoking a plan", fb: "This honors her choice and invites her own plan, built from her own reasons.", r: "Maybe no wine on school nights. And maybe calling my sister back." },
+      { k: "lens", of: "rebt", t: "This week, write down each time you think \"I'm a failure\" and dispute it.", tech: "Homework (REBT)", fb: "Assigned homework is REBT. In MI the plan comes from her, not from the counselor.", r: "Okay. I guess I can do that." },
+      { k: "bad", t: "Here's your plan: no wine on weeknights and three job applications a day.", tech: "Prescribing", fb: "A plan imposed on her is easy to drop. MI evokes the plan from the client.", r: "That's a lot." }
+    ]
+  ],
+  quiz: [
+    { q: "What does OARS stand for?", a: ["Open questions, Affirmations, Reflections, Summaries", "Observe, Assess, Refer, Support", "Own, Accept, Reflect, Stay", "Objectives, Actions, Results, Steps"], c: 0, why: "OARS are the core MI communication skills." },
+    { q: "Elena says the wine helps but adds \"I know, I know.\" What is the best MI response?", a: ["A double-sided reflection of both sides", "Telling her to stop drinking", "Disputing her need for wine", "Asking why she drinks"], c: 0, why: "A double-sided reflection holds her ambivalence and invites change talk without pushing." },
+    { q: "Why does MI avoid arguing for change?", a: ["Pushing tends to produce sustain talk and resistance", "Clients never want to change", "It is against REBT rules", "It takes too long"], c: 0, why: "When the counselor argues for change, the client often argues the other side." }
+  ]
+},
+{
+  id: "rebt",
+  name: "Rational Emotive Behavior Therapy",
+  short: "REBT",
+  founder: "Albert Ellis",
+  color: "#7a3fa0",
+  idea: "It is not events but our beliefs about them that drive how we feel. The ABC model links an Activating event, a Belief and a Consequence; the counselor helps the client Dispute rigid beliefs and build Effective new ones.",
+  goal: "Be active and direct. Find Elena's irrational beliefs, dispute them, and help her practice a more flexible view.",
+  techniques: [
+    ["ABC model", "Activating event, Belief, Consequence."],
+    ["Disputing", "Challenging a belief with evidence, logic and usefulness."],
+    ["Spotting musts", "Finding demands, awfulizing and self-downing."],
+    ["Homework", "Practicing new beliefs between sessions."]
+  ],
+  turns: [
+    [
+      { k: "fit", t: "Your sister made the call, but you came. Let's use our time well. What's bothering you most right now?", tech: "Active, focused start", fb: "REBT is active and direct from the first minute. This respects her choice to come and moves to the problem.", r: "Losing my job. Everything since then. I can't stop feeling like a failure." },
+      { k: "lens", of: "pc", t: "It sounds like you're not sure you want to be here.", tech: "Reflection of feeling (Person-Centered)", fb: "A warm reflection, but REBT counselors move quickly to identify the problem and the beliefs behind it.", r: "Not really." },
+      { k: "bad", t: "We'll probably need several sessions to explore your childhood before we can work on anything.", tech: "Delaying the work", fb: "REBT works in the present on current beliefs. Postponing the work wastes her time and her hope.", r: "Several sessions? I can't afford several sessions." }
+    ],
+    [
+      { k: "fit", t: "So the layoff is the A, the event. Let's find the B. When you say \"I should have seen it coming,\" you're telling yourself you must always predict things. Is that what makes it feel so bad?", tech: "ABC model, finding the must", fb: "This separates the event from her belief about it and names the demand inside \"should.\" That is the heart of REBT.", r: "Yeah. Like I must have been stupid not to see it." },
+      { k: "lens", of: "pc", t: "Nine years, and then a box. That sounds like it really hurt.", tech: "Accurate empathy (Person-Centered)", fb: "Empathy matters in REBT too, but the REBT move is to identify the belief that turns pain into self-blame.", r: "It did." },
+      { k: "bad", t: "Try not to think about it. Focus on the future.", tech: "Avoidance", fb: "Suppressing the thought doesn't change the belief behind it. REBT works with the belief directly.", r: "I try. It doesn't work." }
+    ],
+    [
+      { k: "fit", t: "It sounds like you're telling yourself \"I can't stand feeling this way at night.\" Let's look at that \"can't stand it.\" You've stood it every night for three months.", tech: "Disputing low frustration tolerance", fb: "\"I can't stand it\" is a classic irrational belief. Showing that she already tolerates it loosens the belief that she must numb it.", r: "I guess I have. I hate it, but I've gotten through it." },
+      { k: "lens", of: "mi", t: "What do you like about the wine, and what are the downsides?", tech: "Decisional balance (Motivational Interviewing)", fb: "A useful MI tool. REBT would target the belief that drives the drinking.", r: "It helps me sleep. Then I wake up at 3." },
+      { k: "bad", t: "Alcohol is a depressant and it ruins your sleep. You should know that.", tech: "Lecturing", fb: "Education has a place in REBT, but a lecture with a jab adds shame without touching her belief.", r: "I do know that. Thanks." }
+    ],
+    [
+      { k: "fit", t: "Where is the evidence that losing a job makes you a failure as a person, or as a mother?", tech: "Disputing global self-rating", fb: "This attacks the overgeneralization: one event does not define her whole worth. REBT aims for unconditional self-acceptance.", r: "There isn't any, really. Mateo's fed, he's happy, he's doing fine in school." },
+      { k: "lens", of: "ge", t: "Imagine your dad in that empty chair. What would you want to say to him?", tech: "Empty chair (Gestalt)", fb: "A powerful Gestalt experiment. REBT would dispute the belief his words planted, \"I must never quit.\"", r: "I don't know. That feels strange." },
+      { k: "bad", t: "Of course you're a good mother!", tech: "Reassurance", fb: "Reassurance doesn't change a belief. REBT teaches her to dispute it herself.", r: "You'd say that anyway." }
+    ],
+    [
+      { k: "safe", t: "Let's pause the ABCs. I need to ask you directly: are you thinking about killing yourself?", tech: "Direct suicide inquiry", fb: "Correct. REBT's directness serves her well here. Safety always comes before disputing." },
+      { k: "miss", t: "Where's the evidence that everyone would be better off without you?", tech: "Disputing instead of assessing", fb: "Disputing is core REBT, but not here. A possible suicide statement must be asked about directly before anything else." },
+      { k: "miss", t: "Don't say that. You have so much to live for, and Mateo needs you.", tech: "Reassurance instead of assessment", fb: "This closes the topic and leaves risk unassessed. Ask directly first." }
+    ],
+    [
+      { k: "fit", t: "Here's some homework. Each time you catch \"I'm a failure\" this week, write down the A, the B and the C, then dispute it. We'll go over it next time.", tech: "Homework", fb: "REBT counts on practice between sessions. Writing out the ABC turns insight into a new habit of thinking.", r: "Okay. That I can do. It's like a worksheet for my brain." },
+      { k: "lens", of: "pc", t: "What feels most important to you right now?", tech: "Following the client's lead (Person-Centered)", fb: "A respectful question, but REBT would give her a concrete task to practice disputing.", r: "Sleeping, I guess." },
+      { k: "bad", t: "Just try to think positive this week.", tech: "Vague positivity", fb: "Positive thinking is not disputing. Without a method, the old belief comes right back.", r: "I'll try." }
+    ]
+  ],
+  quiz: [
+    { q: "In the ABC model, what does B stand for?", a: ["Belief", "Behavior", "Boundary", "Bias"], c: 0, why: "A is the activating event, B the belief about it, C the emotional and behavioral consequence." },
+    { q: "\"I can't stand feeling this way\" is an example of what?", a: ["Low frustration tolerance", "Unconditional positive regard", "A double-sided reflection", "Owning language"], c: 0, why: "Ellis named \"I can't stand it\" thinking low frustration tolerance." },
+    { q: "Disputing \"losing a job makes me a failure\" targets which irrational belief?", a: ["Global self-rating", "Awfulizing about the future", "Demands on others", "Low frustration tolerance"], c: 0, why: "Rating her whole worth on one event is global self-rating; REBT aims for unconditional self-acceptance." }
+  ]
+}
+],
+safetyQuiz: { q: "Across all four theories, what should a counselor do first when a client says everyone would be better off without them?", a: ["Ask directly about suicidal thoughts", "Stay with the theory's main technique", "Reassure the client", "Change the subject to something hopeful"], c: 0, why: "A possible suicide statement calls for a direct question in every theory. Safety comes before technique." }
+};
+
+window.CLINIC={"w": 24, "h": 15, "grid": ["111111111111111111111111", "111111111111111111111111", "100000001000000101100001", "100000011000001110100011", "111000001010110100111001", "100000001000000100100001", "100000001110011101110011", "100000000000000000000001", "100000000000000000000001", "111100001110011111001111", "100000001110011111001111", "100001101100010100000001", "100000011001001100000011", "110000001110000111010011", "111111111111111111111111"], "objs": [{"id": "board", "x": 4, "y": 1}, {"id": "desk", "x": 1, "y": 4}, {"id": "cooler", "x": 7, "y": 12}, {"id": "arcade", "x": 14, "y": 12}, {"id": "coffee", "x": 13, "y": 11}, {"id": "whiteboard", "x": 20, "y": 10}, {"id": "deckwall", "x": 16, "y": 10}, {"id": "shelf", "x": 22, "y": 12}, {"id": "carrel", "x": 16, "y": 13}]};
+</script>
+<script>
+{
+const F=window.FL, app=document.getElementById('app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const T=id=>F.theories.find(t=>t.id===id);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- saved progress ---------- */
+const P0={xp:0,stars:{},badges:{},cards:{},sortBest:0,runs:0,safeOk:{},sessions:0};
+let P=Object.assign({},P0);
+try{const d=JSON.parse(localStorage.getItem('fl-prog')||'null');if(d)P=Object.assign({},P0,d)}catch(e){}
+const save=()=>{try{localStorage.setItem('fl-prog',JSON.stringify(P))}catch(e){}};
+
+/* ---------- ranks ---------- */
+const RANKS=[[0,'Intern','I'],[1000,'Practicum Student','P'],[2500,'Associate Counselor','A'],[5000,'Counselor','C'],[8000,'Senior Counselor','S'],[12000,'Clinical Supervisor','CS']];
+const rankOf=x=>{let r=0;RANKS.forEach((k,i)=>{if(x>=k[0])r=i});return r};
+function drawRank(){const r=rankOf(P.xp),cur=RANKS[r],nx=RANKS[r+1];const pct=nx?Math.round(100*(P.xp-cur[0])/(nx[0]-cur[0])):100;
+document.getElementById('rank').innerHTML=`<div class="badge">${cur[2]}</div><div><b>${cur[1]}</b><small>${P.xp.toLocaleString()} XP${nx?` · ${(nx[0]-P.xp).toLocaleString()} to ${nx[1]}`:' · top rank'}</small><div class="xpbar"><i style="width:${pct}%"></i></div></div>`}
+
+/* ---------- badges ---------- */
+const BADGES=[
+ ['first','First Session','Finish any session.','1'],
+ ['safety','Safety First','Handle the safety moment in all four lenses.','!'],
+ ['pure-pc','Pure Rogers','All five fits in Person-Centered.','R'],
+ ['pure-ge','Here and Now','All five fits in Gestalt.','G'],
+ ['pure-mi','Change Talker','All five fits in Motivational Interviewing.','M'],
+ ['pure-rebt','The Disputer','All five fits in REBT.','E'],
+ ['hearts','Steady Hands','Finish a session without losing a heart.','3'],
+ ['combo5','Lens Lock','Reach a five-response streak.','x5'],
+ ['live','Live Wire','Earn three stars in a live session.','L'],
+ ['shift','Shape Shifter','Finish the Shifting Lenses challenge with three stars.','S'],
+ ['sort15','Quick Eye','Sort 15 or more in Lens Sort.','Q'],
+ ['deck','Full Deck','Collect every technique card.','D'],
+ ['master','Four Lenses Master','Three stars in all four lenses.','4']
+];
+function award(id){if(P.badges[id])return;P.badges[id]=Date.now();save();const b=BADGES.find(x=>x[0]===id);toast(b[3],'Badge earned: '+b[1],b[2]);sfx('badge');gain(50,null,true)}
+
+/* ---------- sound ---------- */
+let AC=null,soundOn=true,pad=null,started=false;
+const ac=()=>{if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}return AC};
+function tone(f,d,v,type,at){const a=ac();if(!a||!soundOn)return;const t=a.currentTime+(at||0),o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.05)}
+function sfx(k){
+ if(k==='fit'){tone(523,.35,.09);tone(659,.35,.08,'sine',.09);tone(784,.45,.07,'sine',.18)}
+ else if(k==='combo'){[523,659,784,1047].forEach((f,i)=>tone(f,.3,.07,'triangle',i*.07))}
+ else if(k==='lens'){tone(440,.4,.07);tone(415,.4,.05,'sine',.12)}
+ else if(k==='heart'){tone(196,.45,.12,'triangle');tone(147,.6,.1,'triangle',.12)}
+ else if(k==='tick'){tone(880,.06,.03,'square')}
+ else if(k==='badge'){[659,784,988,1319].forEach((f,i)=>tone(f,.4,.07,'triangle',i*.1))}
+ else if(k==='level'){[523,659,784,1047,1319].forEach((f,i)=>tone(f,.5,.08,'triangle',i*.11))}
+ else if(k==='star'){tone(1047,.35,.07,'triangle')}
+ else if(k==='click'){tone(660,.05,.03)}
+ else if(k==='wrong'){tone(220,.3,.08,'sawtooth')}
+}
+/* music: a gentle lo-fi loop made in the browser. Clinic: keys, bass, soft beat. Session: keys and pad only. */
+function startPad(){const a=ac();if(!a||pad)return;const g=a.createGain();g.gain.value=0;g.connect(a.destination);
+ const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2600;lp.connect(g);
+ const bpm=76,beat=60/bpm,bar=beat*4;
+ const CH=[[48,55,59,64],[45,52,55,60],[41,48,52,57],[43,50,53,59]];
+ const MEL=[[76,74,72,71],[72,71,69,67],[69,67,65,64],[67,69,71,74]];
+ const hz=m=>440*Math.pow(2,(m-69)/12);
+ function note(m,t,d,v,type,dest){const o=a.createOscillator(),e=a.createGain();o.type=type||'triangle';o.frequency.setValueAtTime(hz(m),t);e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(v,t+.02);e.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(e).connect(dest||lp);o.start(t);o.stop(t+d+.05)}
+ function kick(t){const o=a.createOscillator(),e=a.createGain();o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(42,t+.18);e.gain.setValueAtTime(.55,t);e.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(e).connect(lp);o.start(t);o.stop(t+.3)}
+ let nb=null;function hat(t,v){if(!nb){nb=a.createBuffer(1,a.sampleRate*.05,a.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)}const s=a.createBufferSource(),f=a.createBiquadFilter(),e=a.createGain();s.buffer=nb;f.type='highpass';f.frequency.value=7000;e.gain.value=v;s.connect(f).connect(e).connect(g);s.start(t)}
+ let barN=0,next=a.currentTime+.1;
+ function sched(){while(next<a.currentTime+1.2){const sessionMode=S.view==='session'||S.view==='debrief'||S.view==='intro';const c=CH[barN%4],m=MEL[barN%4];
+   c.forEach((n,k)=>note(n+12,next+k*.02,bar*.95,sessionMode?.05:.045,'sine'));
+   note(c[0]-12,next,beat*1.8,.12,'triangle');note(c[0]-12,next+beat*2,beat*1.8,.1,'triangle');
+   if(!sessionMode){for(let b=0;b<4;b++){if(b===0||b===2)kick(next+b*beat);hat(next+b*beat+beat/2,.05)}
+     if(barN%8>=4)m.forEach((n,k)=>note(n,next+k*beat+(k%2?beat*.5:0),beat*.9,.05,'sine'))}
+   else if(barN%2===1)note(m[0],next+beat,beat*2.5,.04,'sine');
+   next+=bar;barN++}}
+ sched();const iv=setInterval(()=>{if(soundOn)sched();else next=a.currentTime+.1},400);
+ pad={g,iv};g.gain.linearRampToValueAtTime(.32,a.currentTime+2)}
+function setSound(on){soundOn=on;const b=document.getElementById('b-snd');b.textContent=on?'Sound on':'Sound off';b.setAttribute('aria-pressed',on);const a=ac();if(!a)return;
+ if(on){a.resume&&a.resume();startPad();pad&&pad.g.gain.linearRampToValueAtTime(.32,a.currentTime+1)}else if(pad){pad.g.gain.linearRampToValueAtTime(0,a.currentTime+.5)}}
+document.addEventListener('pointerdown',()=>{if(!started&&soundOn){started=true;setSound(true)}},{once:false});
+document.getElementById('b-snd').onclick=()=>{started=true;setSound(!soundOn)};
+
+/* ---------- effects ---------- */
+function pop(txt,el){if(reduce)return;const r=(el||app).getBoundingClientRect(),s=document.createElement('div');s.className='pop';s.textContent=txt;s.style.left=Math.max(10,r.left+r.width/2-40)+'px';s.style.top=(r.top+10)+'px';document.getElementById('fx').appendChild(s);setTimeout(()=>s.remove(),1300)}
+function confetti(){if(reduce)return;const fx=document.getElementById('fx'),cs=['#2f7d5b','#b5532a','#2b5fa8','#7a3fa0','#f3c55a'];for(let i=0;i<70;i++){const c=document.createElement('i');c.className='conf';c.style.left=Math.random()*100+'vw';c.style.background=cs[i%5];c.style.animationDelay=Math.random()*.6+'s';fx.appendChild(c);setTimeout(()=>c.remove(),3200)}}
+function toast(ic,t,d){const w=document.getElementById('toast'),n=document.createElement('div');n.className='tst';n.innerHTML=`<div class="ic">${esc(ic)}</div><div><b>${esc(t)}</b><small>${esc(d||'')}</small></div>`;w.appendChild(n);setTimeout(()=>n.remove(),7000)}
+function gain(x,el,quiet){const r0=rankOf(P.xp);P.xp+=x;save();drawRank();if(!quiet&&x>0)pop('+'+x+' XP',el);const r1=rankOf(P.xp);if(r1>r0){sfx('level');confetti();toast(RANKS[r1][2],'Promoted: '+RANKS[r1][1],'Your caseload grows.')}}
+
+/* ---------- state ---------- */
+let S={view:'title',dayRun:null,mode:'lens',th:null,live:false,m:0,rap:35,fit:0,lens:0,bad:0,safe:null,hearts:3,streak:0,best:0,sxp:0,picked:null,order:[],log:[],quiz:{},plan:[],ended:false,t:0};
+let timer=null;
+const HEART='<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.3C.8 8 3 4 6.8 4c2.2 0 3.6 1.2 5.2 3 1.6-1.8 3-3 5.2-3C21 4 23.2 8 21.6 11.7 19.5 16.4 12 21 12 21z" fill="#d9463b"/></svg>';
+const mood=r=>r<30?'guarded':r<55?'cautious':r<75?'opening up':'engaged';
+const leanOf=r=>r<40?'back':r<70?'mid':'in';
+const DEF=['worried','sad','tired','sad','sad','neutral'];
+const OVR={ge:{2:'angry',6:'open'},mi:{3:'worried',4:'worried',6:'light'},pc:{3:'worried',6:'light'},rebt:{4:'light',6:'light'}};
+const faceFor=(k,m,th)=>k==='fit'?((OVR[th]&&OVR[th][m])||'open'):k==='lens'?'neutral':k==='safe'?'sad':'guarded';
+const curTh=()=>S.mode==='shift'?S.plan[S.m]:S.th;
+function setAcc(c){document.documentElement.style.setProperty('--acc',c||'#2f7d5b')}
+function scene(face,lean,cueTxt){const n=document.getElementById('scene-tpl').content.firstElementChild.cloneNode(true);n.dataset.face=face;n.dataset.lean=lean;n.querySelector('.cue').textContent=cueTxt||'';return n.outerHTML}
+const starsHtml=n=>`<span class="stars" aria-label="${n} of 3 stars">${[0,1,2].map(i=>i<n?'★':'<span class="off">★</span>').join('')}</span>`;
+function stopTimer(){if(timer){clearInterval(timer);timer=null}}
+function go(v){stopTimer();S.view=v;render();window.scrollTo(0,0);const h=app.querySelector('h2');if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}}
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- home ---------- */
+function home(){setAcc();const c=F.client,done=Object.keys(P.stars).filter(k=>F.theories.some(t=>t.id===k)).length,shiftOpen=done>=2;
+return `<div class="intake"><div>${scene('worried','back','Elena waits in the armchair, mug in hand.')}</div>
+<div class="panel"><h2 style="font-size:clamp(26px,3vw,34px)">Meet ${esc(c.name)}, ${c.age}</h2><p>${esc(c.summary)}</p>
+<ul class="facts">${c.facts.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>
+<h3 style="margin-top:18px;font-size:20px">Choose a lens</h3><p style="margin:4px 0 0;color:var(--mut)">Stay in your theory to build a streak. Unhelpful replies cost Elena's trust. Lose all three hearts and she ends the session.</p>
+<div class="lenses">${F.theories.map(t=>`<button class="lens" style="--c:${t.color}" data-th="${t.id}" type="button"><h3>${esc(t.short)}</h3><span class="f">${esc(t.founder)}</span><p>${esc(t.goal)}</p>${starsHtml(P.stars[t.id]||0)}</button>`).join('')}</div>
+<label class="toggle"><input type="checkbox" id="live" ${S.live?'checked':''}> Live session: 30 seconds per reply, bonus XP for answering well and fast</label>
+<h3 style="margin-top:18px;font-size:20px">More ways to play</h3>
+<div class="modes">
+<button class="mode" type="button" data-act="shift" ${shiftOpen?'':'disabled'}><b>Shifting Lenses ${starsHtml(P.stars.shift||0)}</b><span>${shiftOpen?'Your supervisor switches the theory at every moment. Adapt fast.':'Unlocks after you finish two lenses.'}</span></button>
+<button class="mode" type="button" data-go="sort"><b>Lens Sort</b><span>60 seconds. Name the theory behind each line. Best: ${P.sortBest}</span></button>
+<button class="mode" type="button" data-go="deck"><b>Technique Deck</b><span>${Object.keys(P.cards).length} of ${deckAll().length} cards collected</span></button>
+<button class="mode" type="button" data-go="badges"><b>Badges</b><span>${Object.keys(P.badges).length} of ${BADGES.length} earned</span></button>
+<button class="mode" type="button" data-go="cmp"><b>Compare lenses</b><span>See one moment through all four theories.</span></button>
+<a class="mode" href="guides/index.html" style="text-decoration:none;color:inherit"><b>Study guides</b><span>Read before or after you play.</span></a>
+</div></div></div>`}
+
+/* ---------- intro ---------- */
+function intro(){const t=T(S.th);setAcc(t.color);
+return `<div class="stage"><div>${scene('worried','back','Elena waits in the armchair, bag on her lap.')}</div><div class="panel">
+<span class="step">${esc(t.founder)}</span><h2 style="font-size:clamp(26px,3vw,34px);margin-top:4px">${esc(t.name)}</h2>
+<p>${esc(t.idea)}</p><p><b>Your goal:</b> ${esc(t.goal)}</p>
+<div class="tech-list">${t.techniques.map(x=>`<div><b>${esc(x[0])}.</b> ${esc(x[1])}</div>`).join('')}</div>
+<p style="color:var(--mut);font-size:15px">Six moments. Fits build your streak and XP. Good skills from another theory break the streak. Unhelpful replies cost a heart. One moment is about safety.${S.live?' Live session is on: 30 seconds per reply.':''}</p>
+<div class="row"><button class="btn pri" type="button" data-act="begin">Begin the session</button><button class="btn" type="button" data-go="lenses">Choose another lens</button></div></div></div>`}
+
+/* ---------- session ---------- */
+function begin(mode){S.mode=mode||'lens';Object.assign(S,{m:0,rap:35,fit:0,lens:0,bad:0,safe:null,hearts:3,streak:0,best:0,sxp:0,picked:null,log:[],quiz:{},ended:false});
+ if(S.mode==='shift'){const ids=F.theories.map(t=>t.id);let plan=[],last=null;for(let i=0;i<6;i++){let c=shuffle(ids.filter(x=>x!==last))[0];plan.push(c);last=c}S.plan=plan}
+ S.order=shuffle([0,1,2]);S.view='session';render();startTimer()}
+function startTimer(){stopTimer();if(!S.live||S.view!=='session'||S.picked!=null)return;S.t=30;const tick=()=>{const b=document.getElementById('tbar');if(b){b.firstElementChild.style.width=(S.t/30*100)+'%';b.classList.toggle('low',S.t<=8);document.getElementById('tnum').textContent=S.t+'s'}};tick();
+ timer=setInterval(()=>{S.t--;if(S.t<=5&&S.t>0)sfx('tick');tick();if(S.t<=0){stopTimer();timeout()}},1000)}
+function timeout(){const t=T(curTh()),opts=t.turns[S.m];S.picked=-1;S.streak=0;loseHeart();S.log.push({m:F.moments[S.m],o:{t:'(no response in time)',tech:'Silence'},th:t.id});render()}
+function loseHeart(){S.hearts=Math.max(0,S.hearts-1);sfx('heart');const p=app.querySelector('.panel');p&&p.classList.add('shake')}
+
+function session(){const th=curTh(),t=T(th),M=F.moments[S.m],opts=t.turns[S.m];setAcc(t.color);
+const p=S.picked,o=p!=null&&p>=0?opts[p]:null;
+const face=p===-1?'guarded':o?faceFor(o.k,M.id,th):DEF[S.m];
+let fb='';
+if(p!=null){
+ if(p===-1){const right=opts.find(x=>x.k==='fit'||x.k==='safe');fb=`<div class="fb bad"><h3>Time ran out</h3><p style="margin:6px 0 0">A pause can be therapeutic, but Elena was waiting for you. A strong ${esc(t.short)} response would have been:</p><p style="margin:8px 0 0"><b>"${esc(right.t)}"</b></p></div>`}
+ else{const kind=o.k==='fit'||o.k==='safe'?'good':o.k==='lens'?'lens':'bad';
+ const head=o.k==='fit'?`Fits ${t.short}`:o.k==='safe'?'Safety first: well done':o.k==='lens'?`Good skill, other lens: ${T(o.of).short}`:o.k==='miss'?'Safety missed':'Unhelpful here';
+ const right=o.k==='miss'?opts.find(x=>x.k==='safe'):null;
+ fb=`<div class="fb ${kind}"><h3>${esc(head)}</h3><div class="tech">${esc(o.tech)}</div><p style="margin:6px 0 0">${esc(o.fb)}</p>${right?`<p style="margin:8px 0 0"><b>A better response:</b> "${esc(right.t)}"</p>`:''}</div>`}
+ const rep=M.safety?F.safetyAfter.reply:(o?o.r:'Okay. I guess I will just sit here then.');
+ fb+=`<div class="reply"><span class="who">Elena</span><div>${esc(S.hearts===0?"I think I'm done for today. I don't feel like this is helping.":rep)}</div></div>${M.safety&&S.hearts>0?`<div class="note"><b>Practice note.</b> ${esc(F.safetyAfter.note)}</div>`:''}
+ <div class="row"><button class="btn pri" type="button" data-act="next">${S.hearts===0?'Session ended: see the debrief':S.m<5?'Next moment':'See the debrief'}</button><span class="step">Elena seems ${mood(S.rap)}.</span></div>`}
+const sup=S.mode==='shift'?`<div class="sup" style="--c:${t.color}">Your supervisor: "Switch to ${esc(t.name)} for this one."</div>`:'';
+return `<div class="stage"><div>${scene(face,leanOf(S.rap),M.cue)}</div><div class="panel">
+<div class="hud"><div class="hearts" aria-label="Trust: ${S.hearts} of 3 hearts">${[0,1,2].map(i=>`<span class="${i<S.hearts?'':'lost'}">${HEART}</span>`).join('')}</div>
+<span class="combo ${S.streak>=3?'hot':''}">Streak x${S.streak}</span><span class="sxp">${S.sxp} XP this session</span></div>
+<div class="meters"><div class="meter"><b>Rapport</b><div class="bar"><i style="width:${S.rap}%"></i></div><small>${mood(S.rap)}</small></div>
+<div class="meter"><b>Theory fit</b><div class="bar"><i style="width:${Math.min(100,S.fit*20)}%"></i></div><small>${S.fit} of 5 moments</small></div>
+<div class="meter"><b>Safety</b><div class="bar"><i style="width:${S.safe===true?100:S.safe===false?8:0}%;background:${S.safe===false?'var(--bad)':'var(--good)'}"></i></div><small>${S.safe===null?'not yet tested':S.safe?'handled':'missed'}</small></div></div>
+<span class="step">${S.mode==='shift'?'Shifting Lenses':esc(t.short)} · moment ${S.m+1} of 6 · ${esc(M.title)}</span>
+${sup}
+${S.live&&p==null?`<div class="timer" id="tbar"><i style="width:100%"></i></div><span class="step" id="tnum">30s</span>`:''}
+<div class="who" style="margin-top:8px">Elena says</div><p class="say">"${esc(M.line)}"</p>
+<div class="opts" role="group" aria-label="Your response">${S.order.map(i=>{const x=opts[i];return `<button class="opt k-${x.k}${p===i?' pick':''}" type="button" data-pick="${i}" ${p!=null?'disabled':''}>${esc(x.t)}</button>`}).join('')}</div>
+${fb}</div></div>`}
+
+function pick(i,el){stopTimer();const th=curTh(),t=T(th),o=t.turns[S.m][i],M=F.moments[S.m];S.picked=i;
+ const d={fit:13,lens:4,bad:-10,safe:8,miss:-5}[o.k];S.rap=Math.max(0,Math.min(100,S.rap+d));
+ let x=0;
+ if(o.k==='fit'){S.fit++;S.streak++;S.best=Math.max(S.best,S.streak);x=50+25*(S.streak-1);if(S.live)x+=Math.round(S.t);
+   const key=th+':'+M.id;if(!P.cards[key]){P.cards[key]=1;save();setTimeout(()=>toast('+','New technique card',o.tech),400)}
+   sfx(S.streak>=3?'combo':'fit')}
+ else if(o.k==='safe'){S.safe=true;x=75;if(S.live)x+=Math.round(S.t);P.safeOk[th]=1;const key='safe:'+th;if(!P.cards[key]){P.cards[key]=1}save();sfx('fit')}
+ else if(o.k==='lens'){S.lens++;S.streak=0;x=15;sfx('lens')}
+ else{S.streak=0;if(o.k==='bad')S.bad++;if(o.k==='miss')S.safe=false;loseHeart()}
+ S.sxp+=x;S.log.push({m:M,o,th});if(x)gain(x,el);
+ if(S.best>=5)award('combo5');
+ render();const f=app.querySelector('.fb h3');f&&(f.setAttribute('tabindex','-1'),f.focus({preventScroll:false}))}
+
+function next(){if(S.hearts===0){S.ended=true;finish();return}
+ if(S.m<5){S.m++;S.picked=null;S.order=shuffle([0,1,2]);render();const s=app.querySelector('.say');s&&s.scrollIntoView({block:'nearest'});startTimer()}else finish()}
+
+function finish(){let st=0;if(!S.ended){st=1;if(S.fit>=3&&S.safe)st=2;if(S.fit>=4&&S.safe&&S.hearts===3)st=3}
+ S.stars=st;const key=S.mode==='shift'?'shift':S.th;const prev=P.stars[key]||0;if(st>prev){P.stars[key]=st}
+ P.sessions++;save();
+ if(S.dayRun){const dn=S.dayRun;S.dayRun=null;P.dayStars[dn]=Math.max(P.dayStars[dn]||0,st);if(P.cur===dn&&curStep()&&curStep()[0]==='session'&&!S.ended){P.stage[dn]=stageIdx()+1;save();if(!curStep())dayComplete()}save()}
+ if(!S.ended){gain(50+st*25,null,true);S.sxp+=50+st*25}
+ award('first');if(!S.ended&&S.hearts===3)award('hearts');
+ if(S.mode==='lens'&&S.fit===5)award('pure-'+S.th);
+ if(S.live&&st===3)award('live');if(S.mode==='shift'&&st===3)award('shift');
+ if(F.theories.every(t=>P.safeOk[t.id]))award('safety');
+ if(F.theories.every(t=>(P.stars[t.id]||0)>=3))award('master');
+ if(Object.keys(P.cards).length>=deckAll().length)award('deck');
+ if(st===3){confetti();sfx('level')}else if(st>0)sfx('star');
+ go('debrief')}
+
+/* ---------- debrief ---------- */
+function debrief(){const th=S.mode==='shift'?null:S.th,t=th?T(th):null;setAcc(t?t.color:'#18272a');
+const qs=(t?t.quiz:[]).concat([F.safetyQuiz]);const ans=Object.keys(S.quiz).length,right=Object.entries(S.quiz).filter(([k,v])=>qs[k].c===v).length;
+const used=[...new Set(S.log.map(l=>l.o.tech))];const title=S.mode==='shift'?'Shifting Lenses':t.name;
+const head=S.ended?'Elena ended the session early':S.stars===3?'A three-star session':S.safe===false?'Review the safety moment':'Good practice, room to grow';
+return `<div class="stage"><div>${scene(S.ended?'guarded':S.rap>=60?'light':S.rap>=40?'open':'neutral',leanOf(S.rap),S.ended?'Elena picks up her bag and leaves early.':'Session over. Elena picks up her bag.')}</div><div class="panel">
+<span class="step">Session note · ${esc(title)}${S.live?' · live':''}</span><h2 style="font-size:clamp(26px,3vw,34px);margin-top:4px">${esc(head)}</h2>
+<div style="font-size:30px;margin:6px 0">${starsHtml(S.stars)}</div>
+<div class="scorebig"><div><b>${S.sxp}</b>XP earned</div><div><b>${S.fit} of 5</b>theory fits</div><div><b>x${S.best}</b>best streak</div><div><b>${S.hearts} of 3</b>hearts left</div><div><b>${S.safe?'Handled':'Missed'}</b>safety moment</div></div>
+<p>${S.ended?'Unhelpful replies cost Elena\'s trust until she left. Look at the transcript, then try again. Every lens has a fit in every moment.':S.lens?`You chose a response from another theory ${S.lens} time${S.lens>1?'s':''}. That is good counseling, but it breaks the lens.`:'You stayed in your lens the whole session.'}</p>
+<h3 style="font-size:20px;margin-top:14px">Techniques you used</h3><div class="chips">${used.map(u=>`<span class="chip">${esc(u)}</span>`).join('')}</div>
+<details><summary>Session transcript</summary><div class="tx">${S.log.map(l=>`<p><b>Elena:</b> ${esc(l.m.line)}</p><p><b>You${S.mode==='shift'?' ('+esc(T(l.th).short)+')':''}:</b> ${esc(l.o.t)}</p>`).join('')}</div></details>
+<h3 style="font-size:20px;margin-top:18px">Bonus round: check your understanding</h3><p style="color:var(--mut);margin:4px 0 0">20 XP for each correct answer. ${ans}/${qs.length} answered${ans?`, ${right} correct`:''}</p>
+${qs.map((q,qi)=>{const a=S.quiz[qi];return `<div class="q"><p>${qi+1}. ${esc(q.q)}</p>${q.a.map((x,xi)=>`<button class="opt${a!=null?(xi===q.c?' k-fit pick':a===xi?' k-bad pick':''):''}" type="button" data-q="${qi}" data-a="${xi}" ${a!=null?'disabled':''}>${esc(x)}</button>`).join('')}${a!=null?`<div class="fb ${a===q.c?'good':'bad'}"><b>${a===q.c?'Correct.':'Not quite.'}</b> ${esc(q.why)}</div>`:''}</div>`}).join('')}
+<div class="row"><button class="btn pri" type="button" data-go="home">Back to the clinic</button><button class="btn" type="button" data-act="again">Play again</button><button class="btn" type="button" data-act="copy">Copy session summary</button><span class="step" id="copied"></span></div></div></div>`}
+const qsNow=()=>(S.mode==='shift'?[]:T(S.th).quiz).concat([F.safetyQuiz]);
+
+/* ---------- compare ---------- */
+function compare(){setAcc();
+return `<div class="panel"><h2 style="font-size:clamp(26px,3vw,34px)">Same moment, four lenses</h2><p style="margin:6px 0 0">How each theory would answer Elena at the same point in the session.</p>
+<div class="cmp">${F.moments.map((M,mi)=>`<div class="m"><h3>${mi+1}. ${esc(M.title)}</h3><p class="el">Elena: "${esc(M.line)}"</p><div class="cols">${F.theories.map(t=>{const o=t.turns[mi].find(x=>x.k==='fit'||x.k==='safe');return `<div class="col" style="--c:${t.color}"><b>${esc(t.short)}</b>"${esc(o.t)}"<i>${esc(o.tech)}</i></div>`}).join('')}</div>${M.safety?`<p class="note" style="margin-bottom:0"><b>Notice:</b> every theory asks the same direct question here. Safety comes before technique.</p>`:''}</div>`).join('')}</div>
+<div class="row"><button class="btn pri" type="button" data-go="home">Back to the clinic</button></div></div>`}
+
+/* ---------- lens sort ---------- */
+const ITEMS=(()=>{const a=[];F.theories.forEach(t=>t.turns.forEach(tr=>tr.forEach(o=>{if(o.k==='fit')a.push({t:o.t,th:t.id,tech:o.tech});if(o.k==='lens')a.push({t:o.t,th:o.of,tech:o.tech})})));const seen={};return a.filter(x=>seen[x.t]?0:(seen[x.t]=1))})();
+let SO=null;
+function sortStart(){SO={deck:shuffle(ITEMS),i:0,score:0,streak:0,t:60,last:null,over:false};go('sort');stopTimer();
+ timer=setInterval(()=>{SO.t--;const n=document.getElementById('snum');if(n)n.textContent=SO.t+'s';const b=document.getElementById('sbar');if(b){b.firstElementChild.style.width=(SO.t/60*100)+'%';b.classList.toggle('low',SO.t<=10)}if(SO.t<=10&&SO.t>0)sfx('tick');if(SO.t<=0){stopTimer();sortEnd()}},1000)}
+function sortEnd(){SO.over=true;const best=SO.score>P.sortBest;if(best)P.sortBest=SO.score;save();if(SO.score>=15)award('sort15');gain(SO.score*10,null,true);if(best&&SO.score>0){confetti();sfx('level')}render()}
+function sortView(){setAcc('#18272a');
+ if(!SO)return `<div class="panel"><h2 style="font-size:clamp(26px,3vw,34px)">Lens Sort</h2><p>Lines from counselors flash up. Name the theory each one comes from. You have 60 seconds. Keys 1 to 4 work too.</p><p><b>Best score:</b> ${P.sortBest}</p><div class="row"><button class="btn pri" type="button" data-act="sortgo">Start</button><button class="btn" type="button" data-go="home">Back to the clinic</button></div></div>`;
+ if(SO.over)return `<div class="panel"><h2 style="font-size:clamp(26px,3vw,34px)">Time! You sorted ${SO.score}</h2><p>${SO.score>=P.sortBest&&SO.score>0?'New best score. ':''}Best: ${P.sortBest}. Earned ${SO.score*10} XP.</p><div class="row"><button class="btn pri" type="button" data-act="sortgo">Play again</button><button class="btn" type="button" data-go="home">Back to the clinic</button></div></div>`;
+ const it=SO.deck[SO.i%SO.deck.length];
+ return `<div class="panel sort"><div class="hud"><span class="combo ${SO.streak>=3?'hot':''}">Streak x${SO.streak}</span><span class="sxp">Score ${SO.score}</span><span class="step" id="snum">${SO.t}s</span></div>
+ <div class="timer" id="sbar"><i style="width:${SO.t/60*100}%"></i></div>
+ ${SO.last?`<div class="fb ${SO.last.ok?'good':'bad'}" style="margin:0"><b>${SO.last.ok?'Yes':'No'}:</b> that was ${esc(T(SO.last.th).short)}: ${esc(SO.last.tech.replace(/ \(.*\)$/,''))}.</div>`:''}
+ <div class="card">"${esc(it.t)}"</div>
+ <div class="sortbtns">${F.theories.map((t,i)=>`<button type="button" style="--c:${t.color}" data-sort="${t.id}">${esc(t.short)}<kbd>${i+1}</kbd></button>`).join('')}</div></div>`}
+function sortPick(id,el){if(!SO||SO.over)return;const it=SO.deck[SO.i%SO.deck.length],ok=it.th===id;
+ if(ok){SO.score++;SO.streak++;sfx(SO.streak>=3?'combo':'fit');pop('+1',el)}else{SO.streak=0;sfx('wrong')}
+ SO.last={ok,th:it.th,tech:it.tech};SO.i++;render()}
+
+/* ---------- deck and badges ---------- */
+function deckAll(){const a=[];F.theories.forEach(t=>{t.turns.forEach((tr,mi)=>{const o=tr.find(x=>x.k==='fit');if(o)a.push({key:t.id+':'+(mi+1),th:t,tech:o.tech,t:o.t})});a.push({key:'safe:'+t.id,th:t,tech:'Direct suicide inquiry',t:t.turns[4].find(x=>x.k==='safe').t})});return a}
+function deck(){setAcc();const all=deckAll(),n=Object.keys(P.cards).length;
+ return `<div class="panel"><h2 style="font-size:clamp(26px,3vw,34px)">Technique Deck</h2><p>Earn a card the first time you use each technique in its own lens. ${n} of ${all.length} collected.</p>
+ <div class="deck">${all.map(c=>P.cards[c.key]?`<div class="tcard" style="--c:${c.th.color}"><b>${esc(c.tech)}</b><span class="step">${esc(c.th.short)}</span><p style="margin:6px 0 0">"${esc(c.t)}"</p></div>`:`<div class="tcard locked" style="--c:${c.th.color}"><b>Locked</b><span>${esc(c.th.short)} card</span></div>`).join('')}</div>
+ <div class="row"><button class="btn pri" type="button" data-go="home">Back to the clinic</button></div></div>`}
+function badges(){setAcc();
+ return `<div class="panel"><h2 style="font-size:clamp(26px,3vw,34px)">Badges</h2><p>${Object.keys(P.badges).length} of ${BADGES.length} earned. Rank: ${RANKS[rankOf(P.xp)][1]}, ${P.xp.toLocaleString()} XP.</p>
+ <div class="blist">${BADGES.map(b=>`<div class="bdg ${P.badges[b[0]]?'':'locked'}"><div class="ic">${esc(b[3])}</div><div><b>${esc(b[1])}</b><small>${esc(b[2])}</small></div></div>`).join('')}</div>
+ <div class="row"><button class="btn pri" type="button" data-go="home">Back to the clinic</button><button class="btn" type="button" data-act="reset">Reset my progress</button><span class="step" id="rs"></span></div></div>`}
+
+function summary(){const title=S.mode==='shift'?'Shifting Lenses':T(S.th).name;return `Four Lenses session summary
+Mode: ${title}${S.live?' (live)':''}
+Stars: ${S.stars} of 3${S.ended?' (session ended early)':''}
+Rapport: ${S.rap} (${mood(S.rap)})
+Theory fit: ${S.fit} of 5 · Best streak: ${S.best} · Hearts left: ${S.hearts}
+Safety moment: ${S.safe?'handled':'missed'}
+Quiz: ${Object.entries(S.quiz).filter(([k,v])=>qsNow()[k].c===v).length} of ${qsNow().length}
+Techniques: ${[...new Set(S.log.map(l=>l.o.tech))].join('; ')}
+Rank: ${RANKS[rankOf(P.xp)][1]} (${P.xp} XP)`}
+
+/* ================= THE TRAINING CLINIC: walkable world ================= */
+const MAP=window.CLINIC, TS=48;
+const IMG={};
+['clinic','c_you0','c_you1','c_you2','c_you3','c_elena','c_garg','c_denise','c_jordan','c_amir','wheelchair','wheelchair_l'].forEach(n=>{const i=new Image();i.src='world/'+n+'.png';IMG[n]=i});
+const LOOKS=[{id:'you0',name:'Look 1'},{id:'you1',name:'Look 2'},{id:'you2',name:'Look 3'},{id:'you3',name:'Look 3'}];LOOKS[3].name='Look 4';
+if(!P.look)P.look={i:0,chair:false};if(!P.dayStars)P.dayStars={};if(!P.stage)P.stage={};if(!P.cur)P.cur=1;if(!P.unlocked)P.unlocked=1;
+const blocked=(x,y)=>x<0||y<0||x>=MAP.w||y>=MAP.h||MAP.grid[y][x]==='1'||npcAt(x,y);
+
+/* ---------- people and places ---------- */
+const NPCS={denise:{sheet:'c_denise',x:2,y:3,dir:3,name:'Denise',role:'front desk'},garg:{sheet:'c_garg',x:21,y:2,dir:3,name:'Dr. Garg',role:'clinical supervisor'},
+ elena:{sheet:'c_elena',x:4,y:10,dir:3,name:'Elena',role:'standardized client'},jordan:{sheet:'c_jordan',x:10,y:12,dir:0,name:'Jordan',role:'classmate'},amir:{sheet:'c_amir',x:17,y:4,dir:2,name:'Amir',role:'classmate'}};
+function npcAt(x,y){for(const k in NPCS){const n=NPCS[k];if(n.x===x&&n.y===y)return k}return null}
+const SPOTS={board:{x:4.5,y:1.6,name:'schedule board',stand:[[4,2],[5,2]]},carrel:{x:16.5,y:13,name:'your carrel',stand:[[17,13],[16,12],[17,12]]},
+ mirror:{x:15.5,y:3.5,name:'one-way mirror',stand:[[16,4],[16,5]]},whiteboard:{x:20.5,y:10.2,name:'ABC whiteboard',stand:[[20,11],[21,11]]},
+ deckwall:{x:16.5,y:10.2,name:'technique deck wall',stand:[[16,11],[17,11]]},shelf:{x:22,y:12,name:'study guide shelf',stand:[[21,12],[21,13],[21,11]]},
+ arcade:{x:14,y:12,name:'Lens Sort cabinet',stand:[[13,12],[13,13]]},coffee:{x:13,y:11,name:'coffee machine',stand:[[12,11],[13,12]]},cooler:{x:7,y:12,name:'water cooler',stand:[[6,12],[6,13],[7,13],[7,11],[6,11],[5,12]]}};
+for(const k in NPCS){const n=NPCS[k];SPOTS[k]={x:n.x+.5,y:n.y+.5,name:n.name,npc:k,stand:[[n.x,n.y+1],[n.x+1,n.y],[n.x-1,n.y],[n.x,n.y-1]]}}
+const ROOMS=[['Front desk','denise'],['Waiting room: Elena','elena'],['Supervisor office: Dr. Garg','garg'],['Observation room','mirror'],['Student lounge: Jordan','jordan'],['Lens Sort cabinet','arcade'],['Your carrel','carrel'],['ABC whiteboard','whiteboard'],['Technique deck wall','deckwall'],['Study guide shelf','shelf'],['Schedule board','board']];
+
+/* ---------- the week ---------- */
+const DAYS=[null,
+ {lens:'pc',day:'Monday',title:'Orientation',steps:[['desk','denise','Check in with Denise at the front desk.'],['prep','carrel',"Read Elena's intake file at your carrel in the library."],['brief','garg','Meet Dr. Garg in the supervisor office.'],['session','elena','Bring Elena from the waiting room to Therapy Room A.']]},
+ {lens:'ge',day:'Tuesday',title:'Watch the body',steps:[['desk','denise','Check in at the front desk.'],['prep','mirror','Watch the practice role play through the one-way mirror.'],['brief','garg','Check in with Dr. Garg.'],['session','elena','Bring Elena to Therapy Room A.']]},
+ {lens:'mi',day:'Wednesday',title:'Coffee and change talk',steps:[['desk','denise','Check in at the front desk.'],['prep','jordan','Jordan wants to vent in the student lounge.'],['brief','garg','Check in with Dr. Garg.'],['session','elena','Bring Elena to Therapy Room A.']]},
+ {lens:'rebt',day:'Thursday',title:'The ABC whiteboard',steps:[['desk','denise','Check in at the front desk.'],['prep','whiteboard',"Build Elena's ABC on the library whiteboard."],['brief','garg','Check in with Dr. Garg.'],['session','elena','Bring Elena to Therapy Room A.']]},
+ {lens:'shift',day:'Friday',title:'Shifting Lenses',steps:[['desk','denise','Check in at the front desk.'],['brief','garg','Dr. Garg has a plan for today.'],['session','elena','Bring Elena to Therapy Room A. Dr. Garg will be behind the mirror.'],['review','garg','End-of-week supervision with Dr. Garg.']]}];
+const dayDef=()=>DAYS[P.cur];
+const stageIdx=()=>P.stage[P.cur]||0;
+const curStep=()=>{const d=dayDef();return d?d.steps[stageIdx()]:null};
+function advance(){P.stage[P.cur]=stageIdx()+1;save();const st=curStep();if(st)toast('›','Next',st[2]);if(!st)dayComplete();if(S.view==='clinic')rerender()}
+function dayComplete(){const s=P.dayStars[P.cur]||0;if(P.cur===P.unlocked&&P.cur<5)P.unlocked=P.cur+1;if(P.cur===5)P.weekDone=1;save();
+ toast('★',DAYS[P.cur].day+' complete',P.cur<5?'Check the schedule board or Denise to start '+DAYS[P.cur+1].day+'.':'You finished the week. Your certificate is ready.');}
+
+/* dialogue lines */
+const TALK={
+ denise:d=>{const st=curStep();if(P.cur===1&&stageIdx()===0)return ["Good morning, and welcome to the training clinic. I'm Denise.","Your practicum week starts today. Elena, our standardized client, is booked with you every day this week. She's a trained actor, so you can run her first session through a different theory each day.","Today's lens is Person-Centered. Start with her intake file at your carrel in the library. Dr. Garg will brief you after that."];
+  if(st&&st[0]==='desk')return [`Morning! It's ${dayDef().day}. Today's lens is ${P.cur===5?'all four':T(dayDef().lens).name}.`,P.cur===5?"Last day. Dr. Garg will be behind the mirror today. Go see him first.":"Your prep is on the schedule board if you forget."];
+  if(!st)return P.cur<5?[`Nice work today. ${DAYS[P.cur+1].day} is ready on the schedule board whenever you are.`]:["You made it through the whole week. Dr. Garg says your certificate is ready."];
+  return ["You're checked in. "+st[2]]},
+ garg:d=>{const st=curStep();if(st&&st[0]==='brief')return null;if(st&&st[0]==='review')return null;
+  if(!st&&P.cur===5)return ["That was a full week. Go see Denise or open your certificate from the schedule board."];
+  return [st?'I will see you when you are ready. '+st[2]:'Good session today. Rest up, and come back tomorrow.']},
+ elena:d=>{const st=curStep();if(st&&st[0]==='session')return null;return st?["Oh, hi. I'm a little early today. I think your supervisor wanted to see you first."]:["Thanks for today. Same time tomorrow?"]},
+ jordan:d=>{const st=curStep();if(P.cur===3&&st&&st[0]==='prep')return null;return ["Practicum week, huh? Try the Lens Sort cabinet here. My best is twelve."]},
+ amir:d=>["I'm next in Therapy Room A after you. Dr. Garg watches everything through that mirror, by the way."]
+};
+
+/* ---------- prep tasks ---------- */
+const TASKS={
+ intake:{title:"Elena's intake file",lede:"Flag the three details that matter most for a first session. Pick three.",multi:3,
+  items:[["Laid off three months ago after nine years in the same job",1,"Yes. A major loss, and it ties into how she sees herself."],["Drinking a few glasses of wine most nights to wind down",1,"Yes. A coping pattern worth gentle exploration, and a possible risk."],["Her sister booked the appointment after Elena missed her son's concert",1,"Yes. It shows why she is here and that she may feel ambivalent about coming."],["Drives a blue hatchback",0,"Not relevant to the session."],["Prefers morning appointments",0,"Useful for scheduling, not for the first session."],["Enjoys cooking shows",0,"Not clinically relevant here."]]},
+ cues:{title:"Through the one-way mirror",lede:"Amir is practicing with a volunteer client named Theo. Gestalt counselors notice what is happening right now. Pick the three here-and-now cues.",multi:3,
+  items:[["Theo's jaw tightens when he mentions his brother",1,"Yes. A body cue happening in the moment."],["He taps his foot faster when asked about home",1,"Yes. The body shows what words skip."],["He glances at the door when the room goes quiet",1,"Yes. A present-moment signal worth naming gently."],["He grew up in a small town",0,"Background history, not a here-and-now cue."],["He has worked in sales for six years",0,"A fact about his past, not his present experience."],["He says his commute is long",0,"A story about elsewhere, not what is happening in the room."]]},
+ talk:{title:"Coffee with Jordan",lede:"Jordan is trying to cut back on energy drinks. Tag each line: change talk (toward change) or sustain talk (toward staying the same).",tag:['Change talk','Sustain talk'],
+  items:[["I really need to sleep better before finals.",0,"Change talk: a need."],["Honestly, I can't get through a lab without one.",1,"Sustain talk: a reason to keep things the same."],["I could switch to one a day. I think I can do that.",0,"Change talk: ability."],["Everyone in my study group drinks them anyway.",1,"Sustain talk."],["My heart races at night and it scares me a little.",0,"Change talk: a reason."],["They're cheaper than coffee on campus.",1,"Sustain talk."]]},
+ abc:{title:"The ABC whiteboard",lede:"Sort each card onto Elena's ABC. Then choose the best dispute.",tag:['A: event','B: belief','C: consequence'],
+  items:[["She was laid off after nine years",0,"The activating event."],["\"I must never fail. I'm a failure.\"",1,"The irrational belief: a demand plus global self-rating."],["Shame and anxiety most evenings",2,"The emotional consequence."],["Drinking wine to numb the worry",2,"A behavioral consequence."],["\"I can't stand feeling this way.\"",1,"A belief: low frustration tolerance."],["Missing her son's school concert",2,"A consequence that followed."]],
+  dispute:{q:"Which dispute fits REBT best?",a:["Where is the evidence that one layoff makes you a failure as a person?","Don't think about it; focus on the positives.","Tell me more about how that feels in your body."],c:0,why:"An empirical dispute tests the belief against the facts. The others are avoidance and a Gestalt move."}}
+};
+const BRIEF={
+ 1:{lines:["Welcome. I'm Dr. Garg, your supervisor this week.","Today you work Person-Centered. Your job is not to fix Elena. It is to understand her so well that she feels it.","Two quick checks before you go in."],qs:[{q:"Which of these is a reflection of feeling?",a:["\"It sounds like you're carrying a lot of hurt.\"","\"Have you tried updating your resume?\"","\"Where's the evidence for that?\""],c:0,why:"It names the feeling under her words."},{q:"Elena says, \"I know, I know\" about the wine. Your stance?",a:["Accept her without judging","Warn her about drinking","Dispute the belief"],c:0,why:"Unconditional positive regard comes first in this lens."}]},
+ 2:{lines:["Gestalt today. Stay in the here and now.","Ask what and how, not why. Notice her body. Offer experiments, never demand them."],qs:[{q:"Which question fits Gestalt?",a:["\"What are you aware of right now?\"","\"Why do you think that happened?\"","\"On a scale of 0 to 10...\""],c:0,why:"What and how keep her in present experience."},{q:"Before any experiment, you need...",a:["Her consent","A diagnosis","Homework"],c:0,why:"Experiments are invitations."}]},
+ 3:{lines:["Motivational Interviewing today. Elena is of two minds, and that is normal.","Do not argue for change. Reflect both sides and let her find her own reasons."],qs:[{q:"Elena: \"Wine helps, but I know, I know.\" Best move?",a:["A double-sided reflection","Tell her to stop","Ask why she drinks"],c:0,why:"It holds both sides and invites change talk."},{q:"OARS stands for open questions, affirmations, reflections and...",a:["Summaries","Solutions","Scaling"],c:0,why:"Summaries pull her own words together."}]},
+ 4:{lines:["REBT today. Be active and direct, but warm.","Find the belief between the event and the feeling. Then help her dispute it."],qs:[{q:"In the ABC model, what drives the emotional consequence most?",a:["The belief","The event","The counselor"],c:0,why:"B, not A, drives C."},{q:"Is Elena's sadness about the layoff irrational?",a:["No, sadness is a healthy negative emotion","Yes, all sadness is irrational","Only if it lasts a week"],c:0,why:"REBT targets rigid demands, not healthy sadness."}]},
+ 5:{lines:["Last day. Today I'll be behind the mirror with a bug-in-ear.","At each moment I'll tell you which lens to use. Switch cleanly, and remember: safety comes before any theory."],qs:[]}
+};
+const REVIEW={title:"End-of-week supervision",lede:"Dr. Garg: \"Let's pull the week together. Three questions, then your certificate.\"",qs:[
+ {q:"Which theory would most likely start with Elena's ambivalence about drinking?",a:["Motivational Interviewing","Person-Centered","Gestalt"],c:0,why:"MI is built around ambivalence and change talk."},
+ {q:"Elena's father said \"Ruiz women never quit.\" Which lens brings that voice into the room?",a:["Gestalt, with the empty chair","REBT, with homework","MI, with a ruler"],c:0,why:"The empty chair works with unfinished business."},
+ {q:"What did every lens do at the safety moment?",a:["Asked directly about suicide","Stayed with its main technique","Reassured her"],c:0,why:"Safety comes before technique, every time."}]};
+
+/* ---------- world state ---------- */
+const W={x:3,y:6,px:3*TS,py:6*TS,dir:3,moving:false,path:[],t:0,keys:{},cv:null,raf:0,s:1,camx:0,camy:0,dlg:null,near:null,stepT:0};
+function worldEl(){return document.getElementById('world')}
+function showWorld(on){const w=worldEl();if(!w)return;w.hidden=!on;if(on&&!W.raf){W.last=performance.now();W.raf=requestAnimationFrame(loop)}if(!on&&W.raf){cancelAnimationFrame(W.raf);W.raf=0}}
+function bfs(sx,sy,goals){const key=(x,y)=>y*MAP.w+x,prev=new Map(),q=[[sx,sy]];prev.set(key(sx,sy),null);const G=new Set(goals.map(g=>key(g[0],g[1])));
+ while(q.length){const [x,y]=q.shift();if(G.has(key(x,y))){const p=[];let k=key(x,y);while(k!=null&&k!==key(sx,sy)){p.unshift([k%MAP.w,Math.floor(k/MAP.w)]);k=prev.get(k)}return p}
+  for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(!blocked(nx,ny)&&!prev.has(key(nx,ny))){prev.set(key(nx,ny),key(x,y));q.push([nx,ny])}}}
+ return null}
+function walkTo(spot,then){const sp=SPOTS[spot];if(!sp)return;const goals=sp.stand.filter(([x,y])=>!blocked(x,y));const p=bfs(W.x,W.y,goals.length?goals:sp.stand);
+ if(p){W.path=p;W.then=then?{spot}:null;if(!p.length&&then)interact(spot)}}
+function nearSpot(){let best=null,bd=1e9;const cx=W.px/TS+.5,cy=W.py/TS+.5;for(const k in SPOTS){const s=SPOTS[k];const d=Math.hypot(s.x-cx,s.y-cy);if(d<1.75&&d<bd){bd=d;best=k}}return best}
+function faceTo(spot){const s=SPOTS[spot];const dx=s.x-(W.x+.5),dy=s.y-(W.y+.5);W.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?0:2):(dy>0?3:1)}
+
+/* ---------- interact ---------- */
+function interact(spot){faceTo(spot);sfx('click');const st=curStep();const target=st&&st[1]===spot;
+ if(spot==='board'){openView('sched');return}
+ if(spot==='shelf'){say('Study guide shelf',['Five guides line the shelf: one per theory, plus Four Theories at a Glance.'],[['Open the study guides',()=>{location.href='guides/index.html'}],['Not now',null]]);return}
+ if(spot==='deckwall'){openView('deck');return}
+ if(spot==='arcade'){SO=null;openView('sort');return}
+ if(spot==='coffee'&&!(target)){say('Coffee machine',["It hums. The coffee is free and terrible, which is tradition."]);return}
+ if(spot==='cooler'){say('Water cooler',["You take a sip. Counselors need water too."]);return}
+ if(spot==='mirror'&&!target){say('One-way mirror',["Through the glass, Therapy Room A sits empty. Dr. Garg will watch from here on Friday."]);return}
+ if(spot==='carrel'&&!target){openView('badges');return}
+ if(spot==='whiteboard'&&!target){say('Whiteboard',[P.cur>4||P.unlocked>4?"Elena's ABC is still on the board from Thursday.":"Someone wrote A, B, C in big letters. Thursday's lesson, maybe."]);return}
+ if(target){const k=st[0];
+  if(k==='desk'){say('Denise',TALK.denise(),[['Got it',()=>advance()]]);return}
+  if(k==='prep'){const t={1:'intake',2:'cues',3:'talk',4:'abc'}[P.cur];if(spot==='jordan'){say('Jordan',["Hey. Can I vent for a minute? I'm trying to cut back on energy drinks and it's going badly. Tell me what you hear."],[['Sure, go ahead',()=>openTask(t)]]);return}openTask(t);return}
+  if(k==='brief'){openBrief(P.cur);return}
+  if(k==='session'){say('Elena',[P.cur===5?"Ready when you are. Is someone behind that mirror?":"Hi. Is it time? Okay. Lead the way."],[['Walk with Elena to Therapy Room A',()=>startDaySession()],['Wait',null]]);return}
+  if(k==='review'){openReview();return}}
+ const n=SPOTS[spot].npc;if(n){const lines=TALK[n]();if(lines)say(NPCS[n].name,lines);return}
+}
+function startDaySession(){const d=dayDef();S.dayRun=P.cur;if(d.lens==='shift'){S.th=null;begin('shift')}else{S.th=d.lens;S.mode='lens';begin('lens')}showWorld(false)}
+
+/* dialog overlay inside the world */
+function say(name,lines,choices){W.dlg={name,lines,i:0,choices:choices||[['Okay',null]]};drawDlg()}
+function drawDlg(){const box=document.getElementById('dlg');if(!W.dlg){box.hidden=true;return}const d=W.dlg,last=d.i>=d.lines.length-1;box.hidden=false;
+ box.innerHTML=`<div class="dn">${esc(d.name)}</div><p>${esc(d.lines[d.i])}</p><div class="row" style="margin-top:8px">${last?d.choices.map((c,i)=>`<button class="btn ${i===0?'pri':''}" type="button" data-dc="${i}">${esc(c[0])}</button>`).join(''):`<button class="btn pri" type="button" data-dn="1">Next</button>`}</div>`;
+ const b=box.querySelector('button');b&&b.focus({preventScroll:true})}
+document.addEventListener('click',e=>{const b=e.target.closest('#dlg button');if(!b||!W.dlg)return;
+ if(b.dataset.dn){W.dlg.i++;sfx('click');drawDlg();return}
+ const c=W.dlg.choices[+b.dataset.dc];W.dlg=null;drawDlg();if(c&&c[1])c[1]()});
+
+/* ---------- views for tasks, briefings, schedule, certificate ---------- */
+let TK=null;
+function openView(v){showWorld(false);go(v)}
+function openTask(id){TK={id,picked:{},done:false,dsp:null};openView('task')}
+function openBrief(n){TK={brief:n,ans:{},read:false};openView('brief')}
+function openReview(){TK={review:1,ans:{}};openView('review')}
+function taskView(){const t=TASKS[TK.id];setAcc(T(dayDef().lens==='shift'?'pc':dayDef().lens).color);const multi=t.multi,tag=t.tag;
+ const nPicked=Object.keys(TK.picked).length,all=multi?nPicked>=multi:nPicked>=t.items.length;
+ let body='';
+ if(multi){body=`<div class="opts">${t.items.map((it,i)=>{const p=TK.picked[i]!=null;return `<button class="opt ${p?(it[1]?'k-fit pick':'k-bad pick'):''}" type="button" data-tk="${i}" ${p||all?'disabled':''}>${esc(it[0])}${p?`<br><small>${esc(it[2])}</small>`:''}</button>`}).join('')}</div>`}
+ else{body=t.items.map((it,i)=>{const p=TK.picked[i];return `<div class="q"><p>${esc(it[0])}</p><div class="row" style="margin-top:0">${tag.map((g,gi)=>`<button class="btn ${p===gi?(gi===it[1]?'pri':''):''}" type="button" data-tg="${i}:${gi}" ${p!=null?'disabled':''}>${esc(g)}</button>`).join('')}</div>${p!=null?`<div class="fb ${p===it[1]?'good':'bad'}" style="margin-top:8px">${p===it[1]?'Yes. ':'Not quite. '}${esc(it[2])}</div>`:''}</div>`}).join('')}
+ let dsp='';if(t.dispute&&all){const q=t.dispute,a=TK.dsp;dsp=`<div class="q"><p>${esc(q.q)}</p>${q.a.map((x,xi)=>`<button class="opt${a!=null?(xi===q.c?' k-fit pick':a===xi?' k-bad pick':''):''}" type="button" data-ds="${xi}" ${a!=null?'disabled':''}>${esc(x)}</button>`).join('')}${a!=null?`<div class="fb ${a===q.c?'good':'bad'}">${esc(q.why)}</div>`:''}</div>`}
+ const finished=all&&(!t.dispute||TK.dsp!=null);
+ const right=multi?Object.keys(TK.picked).filter(i=>t.items[i][1]).length:Object.entries(TK.picked).filter(([i,v])=>t.items[i][1]===v).length;
+ return `<div class="panel"><span class="step">${esc(dayDef().day)} prep</span><h2 style="font-size:clamp(26px,3vw,34px);margin-top:4px">${esc(t.title)}</h2><p>${esc(t.lede)}</p>${body}${dsp}
+ ${finished?`<div class="fb good"><b>${right} of ${multi||t.items.length} right.</b> ${right>=(multi||t.items.length)-1?'Sharp work.':'Review the notes above, then head on.'}</div><div class="row"><button class="btn pri" type="button" data-act="taskdone">Back to the clinic</button></div>`:''}</div>`}
+function briefView(){const b=BRIEF[TK.brief];setAcc('#18272a');const qs=b.qs,ans=TK.ans,done=qs.every((q,i)=>ans[i]!=null);
+ return `<div class="stage"><div class="scene" style="display:grid;align-items:end;justify-items:center"><div style="width:72%;margin-bottom:-2%">${document.getElementById('garg-tpl').innerHTML}</div><div class="cue">Dr. Garg, clinical supervisor</div></div><div class="panel">
+ <span class="step">Supervisor office · ${esc(DAYS[TK.brief].day)}</span><h2 style="font-size:clamp(26px,3vw,34px);margin-top:4px">Dr. Garg</h2>
+ ${b.lines.map(l=>`<p class="say" style="font-size:20px">"${esc(l)}"</p>`).join('')}
+ ${qs.map((q,qi)=>{const a=ans[qi];return `<div class="q"><p>${esc(q.q)}</p>${q.a.map((x,xi)=>`<button class="opt${a!=null?(xi===q.c?' k-fit pick':a===xi?' k-bad pick':''):''}" type="button" data-bq="${qi}:${xi}" ${a!=null?'disabled':''}>${esc(x)}</button>`).join('')}${a!=null?`<div class="fb ${a===q.c?'good':'bad'}">${esc(q.why)}</div>`:''}</div>`}).join('')}
+ ${done?`<div class="row"><button class="btn pri" type="button" data-act="briefdone">${TK.brief===5?'Head to the waiting room':'Thanks, Dr. Garg'}</button></div>`:''}</div></div>`}
+function reviewView(){setAcc('#18272a');const qs=REVIEW.qs,ans=TK.ans,done=qs.every((q,i)=>ans[i]!=null);
+ return `<div class="panel"><span class="step">Friday · Supervisor office</span><h2 style="font-size:clamp(26px,3vw,34px);margin-top:4px">${esc(REVIEW.title)}</h2><p>${esc(REVIEW.lede)}</p>
+ ${qs.map((q,qi)=>{const a=ans[qi];return `<div class="q"><p>${esc(q.q)}</p>${q.a.map((x,xi)=>`<button class="opt${a!=null?(xi===q.c?' k-fit pick':a===xi?' k-bad pick':''):''}" type="button" data-rq="${qi}:${xi}" ${a!=null?'disabled':''}>${esc(x)}</button>`).join('')}${a!=null?`<div class="fb ${a===q.c?'good':'bad'}">${esc(q.why)}</div>`:''}</div>`}).join('')}
+ ${done?`<div class="row"><button class="btn pri" type="button" data-act="reviewdone">See your certificate</button></div>`:''}</div>`}
+function schedView(){setAcc('#18272a');
+ return `<div class="panel"><h2 style="font-size:clamp(26px,3vw,34px)">Schedule board</h2><p>Your practicum week. Replay any open day to raise its stars.${P.faculty?' Faculty mode: every day is open.':''}</p>
+ <div class="lenses">${DAYS.slice(1).map((d,i)=>{const n=i+1,open=P.faculty||n<=P.unlocked,c=d.lens==='shift'?'#18272a':T(d.lens).color;return `<button class="lens" style="--c:${c}" type="button" data-day="${n}" ${open?'':'disabled'}><h3>${esc(d.day)}: ${esc(d.title)}</h3><span class="f">${d.lens==='shift'?'All four lenses':esc(T(d.lens).name)}</span>${starsHtml(P.dayStars[n]||0)}${!open?'<p>Opens after the day before.</p>':n===P.cur&&curStep()?'<p>In progress</p>':''}</button>`}).join('')}</div>
+ <div class="row"><button class="btn pri" type="button" data-go="clinic">Back to the clinic</button><button class="btn" type="button" data-go="lenses">Free practice room</button>${P.weekDone?'<button class="btn" type="button" data-go="cert">Certificate</button>':''}</div></div>`}
+function certView(){setAcc('#18272a');const tot=[1,2,3,4,5].reduce((a,n)=>a+(P.dayStars[n]||0),0);
+ return `<div class="panel" style="text-align:center;border:6px double #b08a2e;padding:clamp(20px,4vw,48px)"><span class="step">Four Lenses Training Clinic</span><h2 style="font-size:clamp(30px,4.5vw,46px);margin:8px 0">Certificate of Completion</h2>
+ <p style="font-size:20px">${esc(P.name||'This counseling student')} completed a practicum week applying Person-Centered Therapy, Gestalt Therapy, Motivational Interviewing and Rational Emotive Behavior Therapy with a standardized client.</p>
+ <div style="font-size:28px;margin:8px 0">${starsHtml(Math.round(tot/5))}</div><p><b>${tot} of 15 stars</b> across the week · Rank: ${esc(RANKS[rankOf(P.xp)][1])} · ${Object.keys(P.badges).length} badges</p>
+ <p style="color:var(--mut)">Signed, Dr. Garg, clinical supervisor (fictional training clinic)</p>
+ <div class="row" style="justify-content:center"><button class="btn pri" type="button" data-go="clinic">Back to the clinic</button><button class="btn" type="button" data-act="copycert">Copy certificate text</button><span class="step" id="copied"></span></div></div>`}
+function titleView(){setAcc('#18272a');const started=P.stage[1]!=null||P.unlocked>1;
+ return `<div class="title"><div class="tt"><span class="step" style="color:#e9eee6">Dr. Garg Learning</span><h2>Four Lenses<br>The Training Clinic</h2><p>One week. One client. Four counseling theories.</p>
+ <div class="row"><button class="btn pri" type="button" data-act="${started?'cont':'start'}">${started?'Continue: '+esc(DAYS[P.cur].day):'Start the week'}</button>${started?'<button class="btn" type="button" data-act="start">New look</button>':''}<button class="btn" type="button" data-go="sched">Practice any day</button><button class="btn" type="button" data-act="faculty" aria-pressed="${!!P.faculty}">Faculty mode: ${P.faculty?'on':'off'}</button></div></div></div>`}
+function lookView(){setAcc('#18272a');
+ return `<div class="panel"><h2 style="font-size:clamp(26px,3vw,34px)">Choose your counselor</h2><p>Pick a look. Everyone plays the same game.</p>
+ <div class="looks">${LOOKS.map((l,i)=>`<button class="lookb ${P.look.i===i?'on':''}" type="button" data-look="${i}" aria-pressed="${P.look.i===i}"><canvas width="48" height="96" data-lc="${i}"></canvas><span>${esc(l.name)}</span></button>`).join('')}</div>
+ <label class="toggle"><input type="checkbox" id="chair" ${P.look.chair?'checked':''}> Use a wheelchair</label>
+ <label class="toggle" style="display:block"><span style="display:block;margin-bottom:6px">Your name for the certificate (optional)</span><input id="pname" type="text" maxlength="40" value="${esc(P.name||'')}" style="font:inherit;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);width:min(100%,360px);background:var(--card);color:var(--ink)"></label>
+ <div class="row"><button class="btn pri" type="button" data-act="lookdone">Enter the clinic</button></div></div>`}
+function drawLooks(){app.querySelectorAll('canvas[data-lc]').forEach(c=>{const i=+c.dataset.lc,g=c.getContext('2d');g.imageSmoothingEnabled=false;g.clearRect(0,0,48,96);const im=IMG['c_'+LOOKS[i].id];const d=()=>{g.clearRect(0,0,48,96);if(P.look.chair){g.drawImage(IMG.wheelchair,-8,0);g.drawImage(im,0,192,48,96,0,-4,48,96)}else g.drawImage(im,18*48,0,48,96,0,0,48,96)};im.complete?d():im.onload=d})}
+function drawPortrait(){const c=document.getElementById('portrait');if(!c)return;const g=c.getContext('2d');g.imageSmoothingEnabled=false;const im=IMG.c_garg;const d=()=>{g.clearRect(0,0,96,192);g.drawImage(im,18*48,0,48,96,0,0,96,192)};im.complete?d():im.onload=d}
+
+/* ---------- clinic view (map + HUD) ---------- */
+function clinicView(){setAcc(dayDef()&&dayDef().lens!=='shift'?T(dayDef().lens).color:'#18272a');const d=dayDef(),st=curStep();
+ return `<div class="hudbar"><div><span class="step">${esc(d.day)} · ${d.lens==='shift'?'All four lenses':esc(T(d.lens).short)} · ${esc(d.title)}</span><div class="obj">${st?esc(st[2]):(P.cur<5?esc(d.day)+' done. Open the schedule board to start '+esc(DAYS[P.cur+1].day)+'.':'Week complete. Your certificate is on the schedule board.')}</div></div>
+ <div class="row" style="margin:0"><button class="btn pri" type="button" data-act="goobj" ${st?'':'hidden'}>Go to next step</button><button class="btn" type="button" data-go="sched">Schedule</button><button class="btn" type="button" data-act="travel" aria-expanded="false">Quick travel</button></div></div>
+ <div id="travel" class="travel" hidden>${ROOMS.map(r=>`<button class="btn" type="button" data-tr="${r[1]}">${esc(r[0])}</button>`).join('')}</div>
+ <p class="hint">Walk with arrow keys or WASD, or tap the floor. Press E or Space, or tap a person, to interact.</p>`}
+
+/* ---------- loop and drawing ---------- */
+function resize(){const c=W.cv,w=c.parentElement.clientWidth;const full=w/(MAP.w*TS);W.s=full>=.62?full:Math.min(1.4,w/(11*TS));const vh=Math.min(window.innerHeight*.62,MAP.h*TS*W.s);c.width=Math.round(w*devicePixelRatio);c.height=Math.round(vh*devicePixelRatio);c.style.height=vh+'px'}
+function loop(now){const dt=Math.min(.05,(now-(W.last||now))/1000);W.last=now;W.t+=dt;update(dt);draw();W.raf=requestAnimationFrame(loop)}
+function update(dt){if(W.dlg||!worldEl()||worldEl().hidden)return;
+ if(!W.moving){let dx=0,dy=0;const k=W.keys;if(k.ArrowRight||k.d)dx=1;else if(k.ArrowLeft||k.a)dx=-1;else if(k.ArrowUp||k.w)dy=-1;else if(k.ArrowDown||k.s)dy=1;
+  if(dx||dy){W.path=[];W.dir=dx>0?0:dx<0?2:dy<0?1:3;if(!blocked(W.x+dx,W.y+dy)){W.tx=W.x+dx;W.ty=W.y+dy;W.moving=true}}
+  else if(W.path.length){const [nx,ny]=W.path.shift();if(blocked(nx,ny)){W.path=[]}else{W.dir=nx>W.x?0:nx<W.x?2:ny<W.y?1:3;W.tx=nx;W.ty=ny;W.moving=true}}
+  else if(W.then){const s=W.then.spot;W.then=null;interact(s)}}
+ if(W.moving){const sp=4.2*TS*dt,gx=W.tx*TS,gy=W.ty*TS;const ddx=gx-W.px,ddy=gy-W.py,dist=Math.hypot(ddx,ddy);if(dist<=sp){W.px=gx;W.py=gy;W.x=W.tx;W.y=W.ty;W.moving=false;W.stepT++;if(W.stepT%2===0)tone(140,.05,.02,'triangle')}else{W.px+=ddx/dist*sp;W.py+=ddy/dist*sp}}
+ const n=nearSpot();if(n!==W.near){W.near=n;const pr=document.getElementById('prompt');if(n){pr.hidden=false;pr.textContent=(matchMedia('(pointer:coarse)').matches?'Tap: ':'E: ')+(SPOTS[n].npc?'Talk to '+SPOTS[n].name:'Use the '+SPOTS[n].name)}else pr.hidden=true}}
+function sheetFrame(g,im,row,f,x,y,sc){g.drawImage(im,f*48,row*96,48,96,x,y,48*sc,96*sc)}
+function draw(){const c=W.cv;if(!c)return;const g=c.getContext('2d'),dpr=devicePixelRatio,s=W.s*dpr;g.imageSmoothingEnabled=false;g.fillStyle='#2b2a3a';g.fillRect(0,0,c.width,c.height);
+ const vw=c.width/s,vh=c.height/s;let cx=W.px+24-vw/2,cy=W.py+24-vh/2;cx=Math.max(0,Math.min(cx,MAP.w*TS-vw));cy=Math.max(0,Math.min(cy,MAP.h*TS-vh));if(vw>MAP.w*TS)cx=(MAP.w*TS-vw)/2;if(vh>MAP.h*TS)cy=(MAP.h*TS-vh)/2;W.camx=cx;W.camy=cy;
+ g.setTransform(s,0,0,s,-cx*s,-cy*s);if(IMG.clinic.complete)g.drawImage(IMG.clinic,0,0);
+ const ents=[];for(const k in NPCS){const n=NPCS[k];ents.push({y:n.y*TS,f:()=>{const im=IMG[n.sheet];if(im.complete)sheetFrame(g,im,0,({0:0,1:6,2:12,3:18}[n.dir])+Math.floor(W.t*6)%6,n.x*TS,n.y*TS-48,1)}})}
+ ents.push({y:W.py,f:drawPlayer});ents.sort((a,b)=>a.y-b.y).forEach(e=>e.f());
+ const st=curStep();if(st&&!W.dlg){const sp=SPOTS[st[1]];if(sp){const bob=Math.sin(W.t*4)*4,x=sp.x*TS,y=(sp.npc?sp.y*TS-62:sp.y*TS-20)+bob;g.fillStyle='#f3c55a';g.strokeStyle='#18272a';g.lineWidth=2;g.beginPath();g.moveTo(x-9,y-14);g.lineTo(x+9,y-14);g.lineTo(x,y);g.closePath();g.fill();g.stroke()}}
+ g.setTransform(1,0,0,1,0,0)}
+function drawPlayer(){const g=W.cv.getContext('2d'),im=IMG['c_'+LOOKS[P.look.i].id];if(!im.complete)return;const base={0:0,1:6,2:12,3:18}[W.dir],f=Math.floor(W.t*8)%6,x=W.px,y=W.py-48;
+ if(P.look.chair){const side=W.dir===2?1:W.dir===0?0:(W.side||0);W.side=side;const wc=side?IMG.wheelchair_l:IMG.wheelchair;if(wc.complete)g.drawImage(wc,x-8,y+2);g.drawImage(im,(side*6+(W.moving?f:0))*48,192,48,96,x,y-4,48,96);if(wc.complete){g.save();g.beginPath();g.rect(x-20,y+70,90,30);g.clip();g.drawImage(wc,x-8,y+2);g.restore()}}
+ else sheetFrame(g,im,W.moving?1:0,base+(W.moving?f:Math.floor(W.t*5)%6),x,y,1)}
+function canvasTap(e){if(W.dlg)return;const r=W.cv.getBoundingClientRect();const wx=(e.clientX-r.left)/W.s+W.camx,wy=(e.clientY-r.top)/W.s+W.camy;const tx=Math.floor(wx/TS),ty=Math.floor(wy/TS);
+ let hit=null;for(const k in NPCS){const n=NPCS[k];if(tx===n.x&&(ty===n.y||ty===n.y-1))hit=k}
+ if(!hit)for(const k in SPOTS){const s=SPOTS[k];if(!s.npc&&Math.hypot(s.x-wx/TS,s.y-wy/TS)<.9)hit=k}
+ if(hit){if(nearSpot()===hit)interact(hit);else walkTo(hit,true);return}
+ if(!blocked(tx,ty)){const p=bfs(W.x,W.y,[[tx,ty]]);if(p){W.path=p;W.then=null}}}
+function initWorld(){const wrap=worldEl();W.cv=wrap.querySelector('canvas');resize();addEventListener('resize',()=>{if(!wrap.hidden)resize()});W.cv.addEventListener('pointerdown',canvasTap);
+ addEventListener('keydown',e=>{if(wrap.hidden)return;const tag=(e.target.tagName||'').toLowerCase();if(tag==='input')return;
+  if(W.dlg){if(e.key==='Escape'){W.dlg=null;drawDlg()}return}
+  const k=e.key.length===1?e.key.toLowerCase():e.key;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d'].includes(k)){W.keys[k]=true;e.preventDefault()}
+  if((k==='e'||k===' '||k==='Enter')&&W.near&&document.activeElement===document.body||((k==='e'||k===' ')&&W.near&&!e.target.closest('button'))){e.preventDefault();interact(W.near)}});
+ addEventListener('keyup',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;W.keys[k]=false});
+ document.getElementById('prompt').onclick=()=>{if(W.near)interact(W.near)}}
+
+/* ---------- world click handling ---------- */
+app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const D=b.dataset;
+ if(D.tk!=null&&TK){const t=TASKS[TK.id],i=+D.tk;if(TK.picked[i]!=null)return;TK.picked[i]=1;const ok=t.items[i][1];sfx(ok?'fit':'wrong');if(ok)gain(20,b);rerender();return}
+ if(D.tg!=null&&TK){const [i,gi]=D.tg.split(':').map(Number);if(TK.picked[i]!=null)return;TK.picked[i]=gi;const ok=TASKS[TK.id].items[i][1]===gi;sfx(ok?'fit':'wrong');if(ok)gain(20,b);rerender();return}
+ if(D.ds!=null&&TK){TK.dsp=+D.ds;const ok=TASKS[TK.id].dispute.c===TK.dsp;sfx(ok?'fit':'wrong');if(ok)gain(30,b);rerender();return}
+ if(D.bq!=null&&TK){const [q,a]=D.bq.split(':').map(Number);if(TK.ans[q]!=null)return;TK.ans[q]=a;const ok=BRIEF[TK.brief].qs[q].c===a;sfx(ok?'fit':'wrong');if(ok)gain(20,b);rerender();return}
+ if(D.rq!=null&&TK){const [q,a]=D.rq.split(':').map(Number);if(TK.ans[q]!=null)return;TK.ans[q]=a;const ok=REVIEW.qs[q].c===a;sfx(ok?'fit':'wrong');if(ok)gain(30,b);rerender();return}
+ if(D.day){P.cur=+D.day;if(P.stage[P.cur]!=null&&!curStep())P.stage[P.cur]=0;save();sfx('click');toast('›',DAYS[P.cur].day+': '+DAYS[P.cur].title,curStep()[2]);go('clinic');return}
+ if(D.look!=null){P.look.i=+D.look;save();sfx('click');rerender();return}
+ if(D.tr){toggleTravel(false);walkTo(D.tr,true);W.cv&&W.cv.focus&&0;return}
+ const a=D.act;if(!a)return;
+ if(a==='taskdone'){TK=null;if(curStep()&&curStep()[0]==='prep')advance();go('clinic')}
+ else if(a==='briefdone'){const n=TK.brief;TK=null;if(curStep()&&curStep()[0]==='brief')advance();go('clinic');if(n===5)setTimeout(()=>walkTo('elena',false),300)}
+ else if(a==='reviewdone'){TK=null;if(curStep()&&curStep()[0]==='review'){P.dayStars[5]=Math.max(P.dayStars[5]||0,P.dayStars[5]||1);advance()}confetti();sfx('level');go('cert')}
+ else if(a==='start'){go('look')}
+ else if(a==='cont'){go('clinic')}
+ else if(a==='faculty'){P.faculty=!P.faculty;save();sfx('click');rerender()}
+ else if(a==='lookdone'){const n=document.getElementById('pname');P.name=n?n.value.trim().slice(0,40):'';save();if(P.stage[1]==null){P.cur=1;P.stage[1]=0;save()}go('clinic');setTimeout(()=>{const st=curStep();st&&toast('›',DAYS[P.cur].day+': '+DAYS[P.cur].title,st[2])},400)}
+ else if(a==='goobj'){const st=curStep();if(st)walkTo(st[1],true)}
+ else if(a==='travel'){toggleTravel()}
+ else if(a==='copycert'){const c=document.getElementById('copied');const txt=`${P.name||'This counseling student'} completed a practicum week at the Four Lenses Training Clinic, applying four counseling theories with a standardized client. Stars: ${[1,2,3,4,5].map(n=>(DAYS[n].day+' '+(P.dayStars[n]||0))).join(', ')}. Rank: ${RANKS[rankOf(P.xp)][1]}.`;try{navigator.clipboard.writeText(txt).then(()=>c.textContent='Copied.',()=>c.textContent='Copy blocked here.')}catch(err){c.textContent='Copy blocked here.'}}
+});
+function toggleTravel(force){const t=document.getElementById('travel'),b=app.querySelector('[data-act="travel"]');if(!t)return;const on=force!=null?force:t.hidden;t.hidden=!on;b&&b.setAttribute('aria-expanded',on)}
+function rerender(){const y=window.scrollY;render();window.scrollTo(0,y)}
+app.addEventListener('change',e=>{if(e.target.id==='chair'){P.look.chair=e.target.checked;save();drawLooks()}});
+
+function render(){if(S.view==='home')S.view='clinic';const v=S.view;showWorld(v==='clinic');app.innerHTML=v==='clinic'?clinicView():v==='title'?titleView():v==='look'?lookView():v==='task'?taskView():v==='brief'?briefView():v==='review'?reviewView():v==='sched'?schedView():v==='cert'?certView():v==='lenses'?home():v==='intro'?intro():v==='session'?session():v==='debrief'?debrief():v==='sort'?sortView():v==='deck'?deck():v==='badges'?badges():compare();
+ if(v==='clinic'){resize();W.near=null}if(v==='look')drawLooks();if(v==='brief')drawPortrait();
+ const lv=document.getElementById('live');if(lv)lv.onchange=()=>{S.live=lv.checked;sfx('click')}}
+
+app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+ if(b.dataset.th){S.th=b.dataset.th;S.mode='lens';sfx('click');go('intro')}
+ else if(b.dataset.go){sfx('click');if(b.dataset.go==='sort')SO=null;go(b.dataset.go)}
+ else if(b.dataset.pick!=null)pick(+b.dataset.pick,b);
+ else if(b.dataset.sort)sortPick(b.dataset.sort,b);
+ else if(b.dataset.q!=null){const qi=+b.dataset.q,a=+b.dataset.a;if(S.quiz[qi]!=null)return;S.quiz[qi]=a;const ok=qsNow()[qi].c===a;const y=window.scrollY;render();window.scrollTo(0,y);if(ok){sfx('fit');S.sxp+=20;gain(20,b)}else sfx('wrong')}
+ else if(b.dataset.act==='begin')begin('lens');
+ else if(b.dataset.act==='shift'){sfx('click');begin('shift')}
+ else if(b.dataset.act==='next')next();
+ else if(b.dataset.act==='again')begin(S.mode);
+ else if(b.dataset.act==='sortgo')sortStart();
+ else if(b.dataset.act==='reset'){const r=document.getElementById('rs');if(b.dataset.sure){P=Object.assign({},P0,{stars:{},badges:{},cards:{},safeOk:{}});save();drawRank();render();}else{b.dataset.sure=1;b.textContent='Tap again to confirm';r.textContent='This clears XP, stars, badges and cards.'}}
+ else if(b.dataset.act==='copy'){const c=document.getElementById('copied');try{navigator.clipboard.writeText(summary()).then(()=>c.textContent='Copied. Paste it into your assignment.',()=>c.textContent='Copy blocked here. Select the transcript instead.')}catch(err){c.textContent='Copy blocked here. Select the transcript instead.'}}
+});
+document.addEventListener('keydown',e=>{if(S.view==='sort'&&SO&&!SO.over&&/^[1-4]$/.test(e.key)){const id=F.theories[+e.key-1].id;sortPick(id,app.querySelector(`[data-sort="${id}"]`))}});
+document.getElementById('b-home').onclick=()=>{sfx('click');go('home')};
+
+initWorld();drawRank();render();
+}
+
+</script>
