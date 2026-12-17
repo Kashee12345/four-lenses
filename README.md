@@ -1,6 +1,6 @@
 # Four Lenses
 
-One client, four counseling theories. A walkable case management simulation where you meet the same client through person-centered therapy, REBT, Gestalt and motivational interviewing, then compare what each lens shows you.
+One client, four counseling theories. A case management simulation by Dr. Garg Learning, covering person-centered therapy, REBT, Gestalt and motivational interviewing.
 
 **Play it:** https://kashee12345.github.io/four-lenses/
 
