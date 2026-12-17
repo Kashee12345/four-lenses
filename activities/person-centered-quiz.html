@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quiz: A Person-Centered Session · Four Lenses</title>
+<meta name="description" content="Ten questions on a person-centered counseling role-play: the helper's skills, the core conditions and the client's incongruence.">
+<link rel="stylesheet" href="_style.css"></head><body>
+<a class="skip" href="#main">Skip to the quiz</a>
+<main id="main" class="wrap">
+<p class="kicker">Four Lenses · Person-Centered Therapy · Quiz</p>
+<h1>Quiz: A Person-Centered Session</h1>
+<p class="lede">Ten questions on the role-play with Carl. Several ask about specific moments, so watch the whole video first.</p>
+<div class="tools">
+<a href="https://www.youtube.com/watch?v=zyIN61kQ6VY" target="_blank" rel="noopener">Watch the video (10:45, opens YouTube)</a>
+<a href="person-centered-discussion.html">Discussion prompt</a>
+<a href="../index.html">Back to the simulation</a>
+</div>
+<form id="quiz" novalidate></form>
+<div class="tools"><button type="button" class="primary" id="check">Check my answers</button><button type="button" id="reset">Start over</button></div>
+<p id="score" role="status" aria-live="polite"></p>
+<footer>Video: "Person-Centered Counseling Role-Play: Coping with a Work Related Stressor" on YouTube, shown by link and not copied here. Quiz created by Dr. Akash Garg, Dr. Garg Learning.</footer>
+</main>
+<script>
+const Q=[
+{q:"At about 3:03, what does Carl say he has already tried with his coworker Jill?",o:["A polite, general reminder that the work was due Tuesday at 12:00","A formal written complaint to human resources","Asking his boss to speak to Jill for him","Doing Jill's reports himself so his work would be on time"],a:0,f:"Carl says he tried \"kind of generally reminding her\" that the work was due Tuesday at 12:00. He did not want to be abrasive, so it was a polite approach."},
+{q:"At about 5:13 the helper says, \"And this is frustrating for you.\" Which skill is this?",o:["Reflection of feeling","Open-ended question","Advice giving","Interpretation"],a:0,f:"The helper names the emotion under Carl's words (frustration) and gives it back to him. That is a reflection of feeling."},
+{q:"Near 1:00 the helper says, \"So her work slowdown or not being efficient work is affecting your work productivity.\" Which skill is this?",o:["Paraphrase","Reflection of feeling","Closed question","Confrontation"],a:0,f:"The helper restates the content of what Carl said in fresh words, without adding a feeling or a judgment. That is a paraphrase."},
+{q:"Which of these lines from the helper is an open-ended question?",o:["\"How you doing today?\"","\"You don't view them as a potential solution?\"","\"So, you're feeling stuck with this whole thing?\"","\"The options are exhausted.\""],a:0,f:"\"How you doing today?\" invites any answer. The other lines can be answered yes or no, or are statements. This helper mostly reflects rather than asks, which is typical of a non-directive style."},
+{q:"When Carl says he cannot see how human resources could help (about 6:41), what does the helper do?",o:["Reflects Carl's view back to him without pushing human resources","Explains what human resources is for and urges him to try it","Tells Carl he is being too negative","Changes the subject to his relationship with his boss"],a:0,f:"The helper says, \"You don't view them as a potential solution?\" and stays with Carl's frame. Accepting the client's view without steering is unconditional positive regard and a non-directive stance."},
+{q:"Who first comes up with the idea of using the suggestion or complaint box (about 7:52)?",o:["Carl, while thinking it through out loud","The helper, as a suggestion","Carl's friend at home","Carl's boss"],a:0,f:"Carl remembers it himself, from his training, after the helper keeps reflecting. Person-centered therapy trusts the client to find their own direction."},
+{q:"Who did Carl say he talked to at home about the problem (about 3:39)?",o:["A friend","His partner","His brother","No one"],a:0,f:"Carl says he talked to a friend, who listened and had suggestions but did not know how the company works."},
+{q:"Near the end (about 10:08), how does Carl describe how he feels?",o:["A little less frustrated, now that there is another option","Angrier than when the session started","Exactly the same as before","Ready to quit his job"],a:0,f:"Carl says, \"I'm feeling a little bit less frustrated now even thinking that there is another option.\" The helper reflects this back: \"It feels better now as you're contemplating another potential avenue.\""},
+{q:"Carl Rogers named three core conditions the helper offers. Which list is correct?",o:["Empathy, unconditional positive regard, and congruence (genuineness)","Empathy, interpretation, and homework","Unconditional positive regard, confrontation, and advice","Congruence, disputing beliefs, and goal setting"],a:0,f:"Rogers' core conditions are accurate empathy, unconditional positive regard, and congruence, also called genuineness."},
+{q:"In person-centered theory, what is incongruence?",o:["A gap between a person's self-concept and what they actually experience","A disagreement between the client and the counselor","A habit of thinking irrational thoughts","A conflict between two coworkers"],a:0,f:"Incongruence is a mismatch between how a person sees themselves and their real experience. Carl sees himself as someone who does his job well, yet he keeps being judged as late, and he feels unable to say so."}
+];
+const form=document.getElementById('quiz'),score=document.getElementById('score');
+function shuffle(n){const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function build(){form.innerHTML='';score.textContent='';Q.forEach((it,i)=>{const d=document.createElement('div');d.className='q';const fs=document.createElement('fieldset');const lg=document.createElement('legend');lg.textContent=(i+1)+'. '+it.q;fs.appendChild(lg);shuffle(it.o.length).forEach(k=>{const lb=document.createElement('label');const inp=document.createElement('input');inp.type='radio';inp.name='q'+i;inp.value=k;lb.appendChild(inp);lb.appendChild(document.createTextNode(it.o[k]));lb.dataset.k=k;fs.appendChild(lb)});const fb=document.createElement('div');fb.className='fb';fs.appendChild(fb);d.appendChild(fs);form.appendChild(d)})}
+document.getElementById('check').addEventListener('click',()=>{let right=0,answered=0;form.querySelectorAll('.q').forEach((d,i)=>{const it=Q[i],sel=d.querySelector('input:checked');d.classList.remove('right','wrong');d.querySelectorAll('label').forEach(l=>{l.classList.remove('correct','chosen','incorrect');if(+l.dataset.k===it.a)l.classList.add('correct')});const fb=d.querySelector('.fb');fb.textContent='';const m=document.createElement('span');m.className='mark';if(sel){answered++;const ok=+sel.value===it.a;if(ok)right++;sel.parentElement.classList.add('chosen',ok?'correct':'incorrect');d.classList.add(ok?'right':'wrong');m.textContent=ok?'Correct. ':'Not quite. '}else{d.classList.add('wrong');m.textContent='No answer. '}fb.appendChild(m);fb.appendChild(document.createTextNode(it.f));d.classList.add('done')});score.textContent='You got '+right+' of '+Q.length+' right'+(answered<Q.length?' ('+(Q.length-answered)+' left blank)':'')+'.';score.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'})});
+document.getElementById('reset').addEventListener('click',()=>{build();window.scrollTo(0,0)});
+build();
+</script></body></html>
